@@ -1,0 +1,192 @@
+<section class="sn-card card">
+  <header class="head">
+    <span class="sn-avatar-icon sm" style="--c: var(--g-blue)"><mat-icon>graphic_eq</mat-icon></span>
+    <div>
+      <div class="sn-card__title">SHRAVAN · Investigation — <span class="sn-mono">{{ inv.caseId }}</span></div>
+      <div class="sn-card__sub">Graph API + Purview + Foundry</div>
+    </div>
+    <span class="sn-spacer"></span>
+    @if (inv.busy()) { <span class="sn-chip sn-chip--sm"><mat-icon class="sn-spin">progress_activity</mat-icon>sweeping</span> }
+  </header>
+
+  <div class="scroll" #scroller>
+    @if (!inv.messages().length) {
+      <!-- Empty state: open alerts -->
+      <div class="block">
+        <div class="ov"><span class="sn-dot" style="--c: var(--g-red)"></span>Open email alerts · {{ alerts.length }} — start an investigation from any</div>
+        <div class="alist">
+          @for (a of alerts; track a.id) {
+            <div class="arow sn-enter" [style.--i]="$index">
+              <span class="rule sn-mono"><span class="sn-dot" [style.--c]="a.sev"></span>{{ a.rule }} · {{ a.sevL.charAt(0) + a.sevL.slice(1).toLowerCase() }}</span>
+              <efx-avatar [addr]="a.who" [size]="26" />
+              <span class="who sn-mono sn-ellipsis">{{ a.who }}</span>
+              <span class="snip sn-ellipsis"><efx-quote [text]="a.snip" /></span>
+              <span class="t sn-mono">{{ a.t }}</span>
+              <button class="sn-btn sn-btn--sm" (click)="inv.startFromAlert(a)">Investigate<mat-icon>arrow_forward</mat-icon></button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Prompt builder -->
+      <div class="builder sn-enter" style="--i: 6">
+        <div class="ov"><mat-icon class="xs">bolt</mat-icon>Prompt builder — compose a brief in three clicks</div>
+        <div class="brow">
+          <span class="bl">Allegation</span>
+          @for (x of allegations; track x) {
+            <button class="fchip" [class.on]="inv.allegation() === x" (click)="inv.allegation.set(x)">
+              @if (inv.allegation() === x) { <mat-icon>check</mat-icon> }{{ x }}
+            </button>
+          }
+        </div>
+        <div class="brow">
+          <span class="bl">Users</span>
+          @for (u of builderUsers; track u) {
+            <button class="fchip mono" [class.on]="inv.users()[u]" (click)="inv.toggleUser(u)">
+              @if (inv.users()[u]) { <mat-icon>check</mat-icon> } @else { <efx-avatar [addr]="u" [size]="18" /> }{{ u }}
+            </button>
+          }
+        </div>
+        <div class="brow">
+          <span class="bl">Window</span>
+          @for (w of windows; track w) {
+            <button class="fchip mono" [class.on]="inv.window() === w" (click)="inv.window.set(w)">
+              @if (inv.window() === w) { <mat-icon>check</mat-icon> } @else { <mat-icon>date_range</mat-icon> }{{ w }}
+            </button>
+          }
+        </div>
+        <div class="bact">
+          <button class="sn-btn sn-btn--filled" (click)="inv.buildPlan()"><mat-icon>play_arrow</mat-icon>Create investigation plan</button>
+          <button class="sn-btn" (click)="inv.analyseMailbox()"><mat-icon>markunread_mailbox</mat-icon>Analyse a mailbox</button>
+          <span class="sn-spacer"></span>
+          <span class="fine sn-mono"><mat-icon class="xs">lock</mat-icon>ends in a signed report · never leaves this room</span>
+        </div>
+      </div>
+
+      <div class="sugs">
+        @for (q of suggestions; track $index) {
+          <button class="sug sn-enter" [style.--i]="7 + $index" (click)="inv.send(q)"><mat-icon>chevron_right</mat-icon>{{ q }}</button>
+        }
+      </div>
+    }
+
+    @for (m of inv.messages(); track $index) {
+      @switch (m.r === 'u' ? 'u' : m.kind) {
+        @case ('u') {
+          @if (m.r === 'u') {
+            <div class="bubble user sn-enter-right" [class.alert]="!!m.alert">
+              @if (m.alert) {
+                <div class="from-alert sn-mono"><span class="sn-dot" [style.--c]="m.alert.sev"></span>From live alert {{ m.alert.id }} · {{ m.alert.rule }} · {{ m.alert.sevL }}</div>
+              }
+              {{ m.t }}
+              @if (m.att.length) {
+                <div class="atts">
+                  @for (f of m.att; track f) { <span class="att sn-mono"><mat-icon class="xs">attach_file</mat-icon>{{ f }}</span> }
+                </div>
+              }
+            </div>
+          }
+        }
+        @case ('plan') {
+          @if (m.r === 'a' && m.kind === 'plan') {
+            <div class="agent sn-enter">
+              <span class="ava"><mat-icon>graphic_eq</mat-icon></span>
+              <div class="bubble bot">
+                <div class="bh"><span class="sn-dot" style="--c: var(--g-pink)"></span>SHRAVAN · Step 02 — scope &amp; rules derived</div>
+                <ul class="steps sn-mono">
+                  <li><mat-icon>chevron_right</mat-icon><span>{{ m.srcAlert
+                    ? 'alert context loaded → rule ' + m.srcAlert.rule + ' history · counterparties · 90-day thread window'
+                    : 'allegation parsed → gratification · vendor: prisminfra.in · subject: procurement head' }}</span></li>
+                  <li><mat-icon>chevron_right</mat-icon><span>evidence mined (DRISHTI) → <b class="y">₹2.4L transfer · ref UTR…4471 · 04-Mar</b> anchored</span></li>
+                  <li><mat-icon>chevron_right</mat-icon><span>custodians proposed → shown right — <b class="b">add more anytime</b></span></li>
+                  <li><mat-icon>chevron_right</mat-icon><span>4 ad-hoc rules formulated → shown right — <b class="b">add your own from a prompt</b></span></li>
+                  <li><mat-icon>chevron_right</mat-icon><span>STEP 03 — sweeping <b class="b">Graph API</b> + <b class="b">Purview</b> (holds + deleted) + <b class="b">Foundry</b>…</span></li>
+                </ul>
+              </div>
+            </div>
+          }
+        }
+        @case ('results') {
+          <div class="agent sn-enter">
+            <span class="ava"><mat-icon>graphic_eq</mat-icon></span>
+            <div class="bubble bot wide">
+              <div class="bh"><span class="sn-dot" style="--c: var(--g-green)"></span>SHRAVAN · Step 04 — review · 4 emails · 212ms · corroboration: <b class="strong">strong</b></div>
+              <p class="sum">
+                The ₹2.4L transfer echoes in <b class="y">EM-014</b> — direct corroboration. Arc: split instruction → bank switch → destruction attempt.
+                Tick the emails that become exhibits, then lock the case room.
+              </p>
+              <div class="inbox">
+                @for (e of exhibits; track e.ex) {
+                  <div class="mail" [class.on]="inv.picked()[e.ex]" [class.locked]="inv.locked()" [style.--c]="color(e.int)"
+                       (click)="inv.togglePick(e.ex)" role="checkbox" [attr.aria-checked]="!!inv.picked()[e.ex]" tabindex="0"
+                       (keydown.space)="$event.preventDefault(); inv.togglePick(e.ex)">
+                    <mat-icon class="cb" [class.fill]="inv.picked()[e.ex]">{{ inv.picked()[e.ex] ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+                    <efx-avatar [addr]="e.from" [size]="34" />
+                    <div class="mbody">
+                      <div class="mtop">
+                        <span class="mfrom sn-ellipsis">{{ e.from }} <span class="sn-faint">→ {{ e.to }}</span></span>
+                        <span class="sn-spacer"></span>
+                        <span class="mdate sn-mono">{{ e.date }}</span>
+                      </div>
+                      <div class="msub">{{ e.sub }}</div>
+                      <div class="msnip"><efx-quote [text]="e.snip" /></div>
+                      <div class="mtags">
+                        <efx-intent [intent]="e.int" />
+                        @if (langOf(e.snip); as lang) {
+                          <span class="sn-chip sn-chip--sm" style="--c: var(--g-teal)" matTooltip="code-mixed language detected — 'bhai' familiarity marker"><mat-icon>translate</mat-icon>{{ lang }}</span>
+                        }
+                        <span class="exid sn-mono">· {{ e.ex }}</span>
+                        <span class="sn-spacer"></span>
+                        <span class="rel sn-mono" [class.hi]="e.rel >= 95" matTooltip="relevance">
+                          <i [style.--v]="e.rel + '%'"></i>{{ e.rel }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+              @if (!inv.locked()) {
+                <div class="lockrow">
+                  <button class="sn-btn sn-btn--filled" (click)="inv.lock()"><mat-icon>lock</mat-icon>Lock {{ inv.pickedCount() }} exhibits into case room</button>
+                  <span class="fine sn-mono">hashes anchor on lock · selection is chain-logged</span>
+                </div>
+              } @else {
+                <div class="locked sn-mono sn-enter"><mat-icon class="xs">lock</mat-icon>case room locked · {{ inv.pickedCount() }} exhibits hashed · choose the disposition in the case panel →</div>
+              }
+            </div>
+          </div>
+        }
+        @case ('report') {
+          @if (m.r === 'a' && m.kind === 'report') {
+            <efx-report class="sn-enter-scale" [d]="m.d" />
+          }
+        }
+      }
+    }
+
+    @if (inv.busy()) {
+      <div class="agent">
+        <span class="ava"><mat-icon>graphic_eq</mat-icon></span>
+        <div class="bubble bot working sn-mono">working<span class="dots"><i></i><i></i><i></i></span></div>
+      </div>
+    }
+  </div>
+
+  <footer class="composer">
+    <div class="attrow">
+      @for (a of attachments; track a[0]) {
+        <button class="fchip mono" [class.on]="inv.att()[a[0]]" (click)="inv.toggleAtt(a[0])">
+          <mat-icon>{{ inv.att()[a[0]] ? 'check' : 'attach_file' }}</mat-icon>{{ a[1] }}
+        </button>
+      }
+    </div>
+    <div class="inrow">
+      <div class="field">
+        <mat-icon>edit_note</mat-icon>
+        <input [value]="inv.input()" (input)="inv.input.set($any($event.target).value)" (keydown.enter)="inv.send()"
+               placeholder="Brief SHRAVAN… or follow up on the findings" aria-label="Brief SHRAVAN" />
+      </div>
+      <button class="sn-btn sn-btn--filled send" [disabled]="inv.busy()" (click)="inv.send()">Send<mat-icon>send</mat-icon></button>
+    </div>
+  </footer>
+</section>

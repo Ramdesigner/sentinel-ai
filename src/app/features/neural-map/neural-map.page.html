@@ -1,0 +1,325 @@
+<div class="sn-page nm">
+  <sn-page-header
+    icon="hub"
+    color="#30b0c7"
+    title="Neural Integration Map"
+    [subtitle]="uniqueSystems + ' external systems behind every check'"
+  >
+    <div class="legend">
+      @for (c of legend; track c.key) {
+        <span
+          class="legend-chip"
+          [class.dim]="catHover() && catHover() !== c.key"
+          [class.on]="catHover() === c.key"
+          [matTooltip]="c.label"
+          (mouseenter)="catHover.set(c.key)"
+          (mouseleave)="catHover.set(null)"
+        >
+          <span class="dot" [style.background]="c.c"></span>{{ c.short }}
+        </span>
+      }
+    </div>
+    <span class="live-chip"><span class="sn-dot sn-dot--pulse" style="--c: var(--g-green)"></span>Cortex · live</span>
+  </sn-page-header>
+
+  <div class="nm-body">
+    <!-- ── Cortex canvas ─────────────────────────────────────────── -->
+    <div class="canvas sn-enter-scale">
+      <svg #svg class="nm-svg" [attr.viewBox]="viewBox" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Neural integration map">
+        <defs>
+          <radialGradient id="nm-cortexGrad">
+            <stop offset="0%" stop-color="#d6e4ff" stop-opacity="0.55" />
+            <stop offset="50%" stop-color="#8ab4f8" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#8ab4f8" stop-opacity="0.04" />
+          </radialGradient>
+          <radialGradient id="nm-cortexCore">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+            <stop offset="60%" stop-color="#a1a1aa" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#a1a1aa" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="nm-coreFill" cx="50%" cy="40%" r="70%">
+            <stop offset="0%" stop-color="#26262e" />
+            <stop offset="100%" stop-color="#121216" />
+          </radialGradient>
+          <linearGradient id="nm-google" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8ab4f8" />
+            <stop offset="35%" stop-color="#f28b82" />
+            <stop offset="65%" stop-color="#fdd663" />
+            <stop offset="100%" stop-color="#81c995" />
+          </linearGradient>
+        </defs>
+
+        <!-- orbit rings -->
+        @for (r of rings; track r) {
+          <circle class="ring" [attr.cx]="cx" [attr.cy]="cy" [attr.r]="r" />
+        }
+
+        <!-- cortex → module synapses -->
+        @for (h of hubs; track h.key) {
+          <g>
+            <path
+              class="flow"
+              [attr.d]="h.synapse"
+              [attr.stroke]="h.glow"
+              [attr.stroke-width]="focus() === h.key ? 3.5 : 2.4"
+              fill="none"
+              [attr.opacity]="focus() === h.key ? 0.95 : 0.5"
+              [style.filter]="'drop-shadow(0 0 4px ' + h.glow + '80)'"
+            />
+            <circle r="5" [attr.fill]="h.glow" [style.filter]="'drop-shadow(0 0 6px ' + h.glow + ')'">
+              <animateMotion [attr.dur]="h.dur" repeatCount="indefinite" [attr.path]="h.synapse" />
+              <animate attributeName="opacity" values="0;1;1;0" [attr.dur]="h.dur" repeatCount="indefinite" />
+            </circle>
+          </g>
+        }
+
+        <!-- module → integration links -->
+        @for (h of hubs; track h.key) {
+          @for (n of nodes[h.key]; track n.id) {
+            <path
+              class="flow"
+              [attr.d]="n.link"
+              [attr.stroke]="n.glow"
+              [attr.stroke-width]="focus() === h.key || isHoveredApi(h.key, n.idx) ? 2 : 1.3"
+              fill="none"
+              [attr.opacity]="linkOpacity(h.key, n.idx, n.cat)"
+            />
+          }
+        }
+
+        <!-- signal pulses (original: $, re-rolled every 1.8s) -->
+        @for (p of pulses(); track p.key) {
+          <circle r="5" [attr.fill]="p.color" opacity="0" [style.filter]="'drop-shadow(0 0 6px ' + p.color + ')'">
+            <animateMotion dur="1.4s" repeatCount="1" [attr.begin]="p.begin" [attr.path]="p.path" />
+            <animate attributeName="opacity" values="0;1;1;0" dur="1.4s" repeatCount="1" [attr.begin]="p.begin" />
+          </circle>
+        }
+
+        <!-- integration nodes -->
+        @for (h of hubs; track h.key) {
+          @for (n of nodes[h.key]; track n.id) {
+            @let hov = isHoveredApi(h.key, n.idx);
+            <g
+              class="node"
+              [attr.opacity]="nodeOpacity(h.key, n.cat)"
+              (mouseenter)="hover.set({ kind: 'api', moduleKey: h.key, apiIdx: n.idx })"
+              (mouseleave)="hover.set(null)"
+              (click)="openApi(h.key, n.idx)"
+            >
+              <title>{{ n.n }} — {{ n.d }} · click for detail</title>
+              <circle [attr.cx]="n.x" [attr.cy]="n.y" r="20" fill="transparent" />
+              @if (hov || focus() === h.key) {
+                <circle [attr.cx]="n.x" [attr.cy]="n.y" r="17" [attr.fill]="n.glow" opacity="0.2" />
+              }
+              <circle [attr.cx]="n.x" [attr.cy]="n.y" r="11" [attr.fill]="n.glow" opacity="0.16" />
+              <circle
+                class="core"
+                [attr.cx]="n.x"
+                [attr.cy]="n.y"
+                [attr.r]="hov ? 9 : 7"
+                [attr.fill]="n.glow"
+                [style.filter]="hov ? 'drop-shadow(0 0 10px ' + n.glow + ')' : null"
+              />
+              <circle [attr.cx]="n.x" [attr.cy]="n.y" r="2.5" fill="#fff" opacity="0.9" />
+              <text class="node-label" [class.hot]="hov" [attr.x]="n.tx" [attr.y]="n.ty" [attr.text-anchor]="n.anchor">{{ n.label }}</text>
+            </g>
+          }
+        }
+
+        <!-- module hubs -->
+        @for (h of hubs; track h.key) {
+          @let on = focus() === h.key;
+          <g
+            class="hub"
+            (click)="toggleFocus(h.key)"
+            (mouseenter)="hover.set({ kind: 'module', moduleKey: h.key })"
+            (mouseleave)="hover.set(null)"
+          >
+            <circle [attr.cx]="h.x" [attr.cy]="h.y" [attr.r]="hubR + 18" [attr.fill]="h.glow" [attr.opacity]="on ? 0.15 : 0.08" />
+            <circle [attr.cx]="h.x" [attr.cy]="h.y" [attr.r]="hubR + 8" [attr.fill]="h.glow" [attr.opacity]="on ? 0.25 : 0.12">
+              <animate attributeName="r" [attr.values]="hubR + 8 + ';' + (hubR + 14) + ';' + (hubR + 8)" dur="3s" repeatCount="indefinite" />
+            </circle>
+            <circle
+              [attr.cx]="h.x"
+              [attr.cy]="h.y"
+              [attr.r]="hubR"
+              fill="url(#nm-coreFill)"
+              [attr.stroke]="h.glow"
+              stroke-width="2"
+              [style.filter]="'drop-shadow(0 0 10px ' + h.glow + '66)'"
+            />
+            <text class="hub-icon" [attr.x]="h.x" [attr.y]="h.y + 6" [attr.fill]="h.glow">{{ h.icon }}</text>
+            <text class="hub-key" [attr.x]="h.x" [attr.y]="h.y + 21">{{ h.key.toUpperCase() }}</text>
+            <text class="hub-name" [attr.x]="h.lx" [attr.y]="h.ly">{{ h.short }}</text>
+          </g>
+        }
+
+        <!-- the cortex -->
+        <g class="cortex" (click)="focus.set(null)">
+          <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="R + 30" fill="url(#nm-cortexCore)" opacity="0.2">
+            <animate attributeName="opacity" values="0.15;0.3;0.15" dur="3s" repeatCount="indefinite" />
+          </circle>
+          <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="R + 14" fill="url(#nm-cortexGrad)" opacity="0.6">
+            <animate attributeName="r" [attr.values]="R + 10 + ';' + (R + 18) + ';' + (R + 10)" dur="2.5s" repeatCount="indefinite" />
+          </circle>
+          <circle
+            [attr.cx]="cx"
+            [attr.cy]="cy"
+            [attr.r]="R"
+            fill="url(#nm-coreFill)"
+            stroke="url(#nm-google)"
+            stroke-width="2"
+            style="filter: drop-shadow(0 0 16px rgba(138, 180, 248, 0.35))"
+          />
+          <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="R - 15" fill="none" stroke="#a1a1aa" stroke-width="0.6" stroke-dasharray="3,2" opacity="0.55">
+            <animateTransform attributeName="transform" type="rotate" [attr.from]="'0 ' + cx + ' ' + cy" [attr.to]="'360 ' + cx + ' ' + cy" dur="20s" repeatCount="indefinite" />
+          </circle>
+          <circle [attr.cx]="cx" [attr.cy]="cy" [attr.r]="R - 30" fill="none" stroke="#71717a" stroke-width="0.5" stroke-dasharray="2,3" opacity="0.45">
+            <animateTransform attributeName="transform" type="rotate" [attr.from]="'360 ' + cx + ' ' + cy" [attr.to]="'0 ' + cx + ' ' + cy" dur="14s" repeatCount="indefinite" />
+          </circle>
+          <text class="cx-top" [attr.x]="cx" [attr.y]="cy - 10">SENTINEL</text>
+          <text class="cx-main" [attr.x]="cx" [attr.y]="cy + 16">CORTEX</text>
+          <text class="cx-sub" [attr.x]="cx" [attr.y]="cy + 36">AI · ALWAYS-ON</text>
+        </g>
+      </svg>
+
+      <div class="hint"><mat-icon>touch_app</mat-icon>Click a module to focus · Click a source for detail</div>
+
+      @if (hoveredApi(); as api) {
+        @let cat = categories[api.cat];
+        @let mod = modules[api.moduleKey];
+        <div class="tip" [style.--c]="cat.glow">
+          <div class="tip-tags">
+            <span class="tip-dot"></span>
+            <span class="tip-tag" [style.--c]="cat.glow"><mat-icon>{{ cat.icon }}</mat-icon>{{ cat.label }}</span>
+            <span class="tip-tag" [style.--c]="mod.glow"><mat-icon>{{ mod.icon }}</mat-icon>{{ api.moduleKey.toUpperCase() }}</span>
+          </div>
+          <div class="tip-name">{{ api.n }}</div>
+          <div class="tip-desc">{{ api.d }}</div>
+        </div>
+      }
+    </div>
+
+    <!-- ── Side panel ────────────────────────────────────────────── -->
+    <aside class="side">
+      @if (focusedModule(); as m) {
+        <div class="sn-card sn-card--tight sn-card--accent sn-enter" [style.--accent]="m.color">
+          <div class="sn-row-between">
+            <div class="mod-title">
+              <span class="sn-avatar-icon sm" [style.--c]="m.color"><mat-icon class="fill">{{ m.icon }}</mat-icon></span>
+              {{ m.name }}
+            </div>
+            <button class="sn-btn sn-btn--sm sn-btn--text" (click)="focus.set(null)"><mat-icon>arrow_back</mat-icon>All</button>
+          </div>
+          <div class="summary">{{ m.summary }}</div>
+        </div>
+
+        <div class="sn-card sn-card--tight sn-enter" style="--i: 2">
+          <div class="sn-card__head">
+            <span class="sn-card__title">External APIs</span>
+            <span class="sn-chip sn-chip--sm sn-chip--outline">{{ m.apis.length }}</span>
+          </div>
+          <div class="api-list">
+            @for (a of m.apis; track $index) {
+              @let c = categories[a.cat];
+              <div
+                class="api-item"
+                [class.hot]="isHoveredApi(m.key, $index)"
+                [style.--c]="c.c"
+                (mouseenter)="hover.set({ kind: 'api', moduleKey: m.key, apiIdx: $index })"
+                (mouseleave)="hover.set(null)"
+                (click)="openApi(m.key, $index)"
+                role="button"
+                tabindex="0"
+                (keydown.enter)="openApi(m.key, $index)"
+              >
+                <span class="api-dot"></span>
+                <div class="api-text">
+                  <div class="api-name">{{ a.n }}</div>
+                  <div class="api-desc">{{ a.d }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="sn-card sn-card--tight sn-enter">
+          <div class="sn-card__head"><span class="sn-card__title">Modules</span></div>
+          <div class="mod-list">
+            @for (h of hubs; track h.key) {
+              <button class="mod-item" [style.--c]="h.color" (click)="toggleFocus(h.key)" (mouseenter)="hover.set({ kind: 'module', moduleKey: h.key })" (mouseleave)="hover.set(null)">
+                <span class="sn-avatar-icon xs" [style.--c]="h.color"><mat-icon class="fill">{{ h.icon }}</mat-icon></span>
+                <span class="mod-text">
+                  <span class="mod-name">{{ h.short }}</span>
+                  <span class="summary">{{ modules[h.key].summary }}</span>
+                </span>
+                <span class="mod-apis sn-mono">{{ modules[h.key].apis.length }} APIs</span>
+                <mat-icon class="xs chev">chevron_right</mat-icon>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+  </div>
+
+  <!-- ── External source detail popup ─────────────────────────── -->
+  @if (selApi(); as api) {
+    @let cat = categories[api.cat];
+    @let mod = modules[api.moduleKey];
+    <sn-modal [open]="true" (close)="sel.set(null)" [icon]="cat.icon" [color]="cat.c" [title]="api.n"
+      [subtitle]="cat.label + ' · used by ' + mod.name" [width]="880">
+      <div modal-badges>
+        <span class="sn-chip sn-chip--sm" [style.--c]="cat.c"><mat-icon>{{ cat.icon }}</mat-icon>{{ cat.label }}</span>
+        <span class="sn-chip sn-chip--sm" [style.--c]="mod.color"><mat-icon>{{ mod.icon }}</mat-icon>{{ api.moduleKey.toUpperCase() }}</span>
+      </div>
+
+      <div class="pm-stats">
+        <div class="pm-stat"><span class="pm-l">Category</span><span class="pm-v pm-v--sm">{{ cat.label }}</span><span class="pm-s">type of external source</span></div>
+        <div class="pm-stat"><span class="pm-l">Used by</span><span class="pm-v">{{ selUsers().length }}</span><span class="pm-s">{{ selUsers().length === 1 ? 'module binds it' : 'modules bind it' }}</span></div>
+        <div class="pm-stat"><span class="pm-l">Same category</span><span class="pm-v">{{ selPeers().length + 1 }}</span><span class="pm-s">sources of this kind on the map</span></div>
+      </div>
+
+      <div class="pm-grid">
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">What it checks</span></div>
+          <p class="pm-p">{{ api.d }}</p>
+          <div class="pm-sub">Used by {{ mod.name }}</div>
+          <p class="pm-p pm-p--muted">{{ mod.summary }}</p>
+        </div>
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">Modules that bind it</span></div>
+          <ul class="pm-list">
+            @for (u of selUsers(); track u.id) {
+              <li [style.--c]="modules[u.moduleKey].color">
+                <span class="sn-avatar-icon xs" [style.--c]="modules[u.moduleKey].color"><mat-icon class="fill">{{ modules[u.moduleKey].icon }}</mat-icon></span>
+                <span class="pm-li-t"><b>{{ modules[u.moduleKey].name }}</b><span>{{ u.d }}</span></span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="sn-card pm-card">
+        <div class="sn-card__head"><span class="sn-card__title">Other {{ cat.label.toLowerCase() }} sources</span><span class="sn-chip sn-chip--sm sn-chip--outline">{{ selPeers().length }}</span></div>
+        @if (selPeers().length) {
+          <div class="pm-peers">
+            @for (p of selPeers(); track p.id) {
+              <button class="pm-peer" (click)="openApi(p.moduleKey, p.idx)" [matTooltip]="p.d" matTooltipShowDelay="400">
+                <span class="sn-dot" [style.--c]="cat.c"></span>{{ p.n }}
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="pm-p pm-p--muted">This is the only source of its kind on the map.</p>
+        }
+      </div>
+
+      <div modal-footer>
+        <button class="sn-btn" (click)="sel.set(null)">Close</button>
+        <button class="sn-btn" (click)="stepApi(-1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+        <button class="sn-btn" (click)="stepApi(1)">Next<mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </sn-modal>
+  }
+</div>

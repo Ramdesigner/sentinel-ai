@@ -1,0 +1,227 @@
+<div class="sn-page sn-page--full tri">
+  <sn-page-header icon="troubleshoot" title="Triage"
+    subtitle="Pick a flagged case and let the agents investigate it for you"
+    [color]="indigo" [badge]="mod().tLabel" [badgeColor]="mod().color">
+    @if (module() === 'warranty') {
+      <div class="sn-tabs mode wtabs" role="tablist" aria-label="Warranty views">
+        <button class="sn-tab" role="tab" [class.active]="wTab() === 'summary'" [attr.aria-selected]="wTab() === 'summary'" (click)="wTab.set('summary')"><mat-icon>dashboard</mat-icon>Summary</button>
+        <button class="sn-tab" role="tab" [class.active]="wTab() === 'cases'" [attr.aria-selected]="wTab() === 'cases'" (click)="wTab.set('cases')"><mat-icon>folder_open</mat-icon>Cases<span class="wt-n">{{ queue().length }}</span></button>
+      </div>
+    }
+    <!-- Always-on | On-demand switch (original 26836–26928) -->
+    <div class="sn-tabs mode">
+      <button class="sn-tab" (click)="goMonitor()" matTooltip="Always-on screening of every event">
+        <span class="sn-dot" style="--c: var(--g-green)"></span>Always-on
+      </button>
+      <button class="sn-tab active"><mat-icon>play_arrow</mat-icon>On-demand</button>
+    </div>
+  </sn-page-header>
+
+  @if (module() === 'warranty') {
+    <sn-w-strip class="wstrip" [gated]="false" />
+    <sn-w-drill mode="triage" [gated]="false" (caseOpen)="openWarrantyCase($event)" />
+  }
+
+  @if (module() === 'warranty' && wTab() === 'summary') {
+    <div class="wsum"><sn-w-summary /></div>
+  } @else {
+  <div class="work" [style.--lw.px]="listW()" [class.list-hidden]="listW() === 0" [class.dragging]="dragW() !== null">
+    <!-- ═════ Left: case list (resizable) ═════ -->
+    <aside class="list-card sn-enter-scale" [attr.aria-hidden]="listW() === 0" [attr.inert]="listW() === 0 ? '' : null">
+      <tri-queue [module]="module()" [items]="queue()" [selected]="selIdx()" (select)="select($event)" />
+    </aside>
+
+    <div class="q-handle" role="separator" aria-orientation="vertical" tabindex="0"
+      [attr.aria-valuenow]="listW()" aria-valuemin="0" aria-valuemax="560" aria-label="Resize case list"
+      [matTooltip]="qHidden() ? 'Drag right to show the case list' : 'Drag to resize · double-click to hide the list'"
+      matTooltipPosition="right"
+      (pointerdown)="dragStart($event)" (dblclick)="toggleList()" (keydown)="dragKey($event)">
+      <span class="q-grip"></span>
+      <button class="q-btn" (click)="toggleList()" [attr.aria-label]="qHidden() ? 'Show case list' : 'Hide case list'"
+        [matTooltip]="qHidden() ? 'Show case list' : 'Hide list · full-width case'" matTooltipPosition="right">
+        <mat-icon>{{ qHidden() ? 'right_panel_close' : 'left_panel_close' }}</mat-icon>
+      </button>
+    </div>
+
+    <!-- ═════ Right: case workspace ═════ -->
+    <section class="ws">
+      @if (module() === 'warranty' && item(); as W) {
+        <div class="ws-body"><sn-w-triage-case [caseKey]="W.caseKey" [rank]="W.rank" /></div>
+      } @else if (item(); as J) {
+        <div class="case">
+          <!-- Case header -->
+          <div class="case-head">
+            <div class="ch-text">
+              <div class="ch-chips">
+                <sn-module-chip [module]="J.module" [small]="true" />
+                <span class="sn-mono ch-id">{{ J.id }} · rank #{{ J.rank }}</span>
+                <sn-trigger-badge [caseId]="J.id" />
+              </div>
+              <h2 class="ch-title" [matTooltip]="J.subject">{{ J.subject }}</h2>
+              <div class="ch-meta">
+                <span class="sn-ellipsis">{{ J.entity }} · <span class="sn-mono">{{ J.subjectId }}</span></span>
+                <span class="ch-dot">·</span>
+                <span class="ch-amt">{{ J.monetaryImpact }}</span><span class="sn-faint">exposure</span>
+              </div>
+            </div>
+            <div class="score" [style.--c]="qc(J.riskScore)" matTooltip="ML risk score — higher means riskier">
+              <span class="sc-v sn-num">{{ J.riskScore }}</span>
+              <span class="sc-l">Risk score<br />out of 100</span>
+            </div>
+            <div class="ch-actions">
+              @if (complete()) {
+                <button class="sn-btn" (click)="touring() ? stopTour() : startTour()">
+                  @if (touring()) { <mat-icon class="sn-spin">autorenew</mat-icon>Stop tour } @else { <mat-icon>play_circle</mat-icon>Follow the evidence }
+                </button>
+              }
+              <button class="sn-btn sn-btn--filled run" [disabled]="running()" (click)="run(J)">
+                @if (running()) { <mat-icon class="sn-spin">progress_activity</mat-icon>Investigating… }
+                @else if (complete()) { <mat-icon>replay</mat-icon>Re-run }
+                @else { <mat-icon class="fill">play_arrow</mat-icon>Run investigation }
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress stepper -->
+          <ol class="stepper" [class.is-running]="running()" aria-label="Investigation progress">
+            @for (s of stages(); track s.label; let i = $index) {
+              <li class="stage" [class.done]="s.state === 'done'" [class.active]="s.state === 'active'">
+                <span class="st-dot">
+                  @if (s.state === 'done') { <mat-icon>check</mat-icon> }
+                  @else if (s.state === 'active') { <span class="st-spin"></span> }
+                  @else { {{ i + 1 }} }
+                </span>
+                <span class="st-txt">
+                  <span class="st-l">{{ s.label }}</span>
+                  <span class="st-s">{{ s.sub }}</span>
+                </span>
+              </li>
+              @if (i < stages().length - 1) {
+                <li class="st-bar" aria-hidden="true" [class.done]="s.state === 'done'" [class.active]="s.state === 'active'"><i></i></li>
+              }
+            }
+          </ol>
+
+          <!-- Tabs (once complete) -->
+          @if (complete()) {
+            <nav class="tabbar">
+              <div class="tabs">
+                @for (t of tabs(); track t.id) {
+                  <button class="tab" [class.active]="tab() === t.id" (click)="openTab(t.id)">
+                    <mat-icon [class.fill]="tab() === t.id">{{ t.icon }}</mat-icon>{{ t.label }}
+                  </button>
+                }
+                <span class="tab-sep" aria-hidden="true"></span>
+                <button class="tab" [class.active]="tab() === 'activity'" (click)="openTab('activity')">
+                  <mat-icon [class.fill]="tab() === 'activity'">hub</mat-icon>Agent activity
+                </button>
+              </div>
+            </nav>
+          }
+        </div>
+
+        @if (touring()) {
+          <div class="tour-bar">
+            <mat-icon class="xs">slideshow</mat-icon>Evidence tour · <b>{{ tabLabel(tab()) }}</b>
+            <span class="sn-spacer"></span>
+            <span class="tour-track">@for (k of [tab()]; track k) {<i class="tour-prog"></i>}</span>
+            <button class="sn-btn sn-btn--text sn-btn--sm" (click)="stopTour()">Stop</button>
+          </div>
+        }
+
+        <div class="ws-body">
+          @if (complete()) {
+            <div class="content" [attr.data-tab]="tab()">
+              @switch (tab()) {
+                @case ('summary') { <tri-case-summary [it]="J" (openTab)="openTab($event)" /> }
+                @case ('ask') { <tri-ask [item]="J" /> }
+                @case ('emails') {
+                  <div class="emails-stack"><tri-statement-panel [it]="J" /><tri-emails [it]="J" /></div>
+                }
+                @case ('docs') { <tri-docs [it]="J" /> }
+                @case ('graph') { <tri-graph [nodes]="J.graphNodes" [edges]="J.graphEdges" /> }
+                @case ('timeline') { <tri-timeline [events]="J.timeline" /> }
+                @case ('flags') { <tri-flags [it]="J" (openTab)="openTab($event)" /> }
+                @case ('checks') { <tri-checks [it]="J" /> }
+                @case ('coi') { <tri-coi [it]="J" /> }
+                @case ('txns') { <tri-txns [it]="J" /> }
+                @case ('copilot') { <tri-copilot [it]="J" /> }
+                @case ('activity') {
+                  <tri-pipeline [steps]="steps()" [cur]="cur()" [done]="done()" [spawned]="spawned()" [running]="running()"
+                    [complete]="complete()" [log]="log()" />
+                }
+              }
+            </div>
+          } @else if (running()) {
+            <!-- Investigation board: agents on the left, evidence on the right, one card -->
+            <section class="sn-card board">
+              <div class="b-bar"><i [style.width.%]="progress()"></i></div>
+
+              <!-- Agent dock: every agent as a tile; the running one sweeps (same language as Warranty) -->
+              <div class="dock">
+                @for (r of track(); track r.i) {
+                  <div class="ag" [class.run]="r.state === 'active'" [class.ok]="r.state === 'done'" [class.hit]="r.state === 'done' && r.finds.length > 0"
+                       [style.--c]="rc(r.color)" [matTooltip]="r.name + ' · ' + (r.state === 'done' ? (r.finds[0]?.m ?? 'No issue found') : r.state === 'active' ? r.now : 'Queued')">
+                    <span class="ag-ring"><mat-icon>{{ r.state === 'done' ? (r.finds.length ? 'priority_high' : 'check') : r.icon }}</mat-icon></span>
+                    <b>{{ r.short }}</b>
+                    @if (r.state === 'active') { <em>{{ r.now }}</em> }
+                  </div>
+                }
+              </div>
+
+              <!-- Evidence board: only what the agents have made ready so far -->
+              <div class="evb">
+                <i class="beam" aria-hidden="true"></i>
+                @for (e of evidence(); track e.id) {
+                  <div class="ev-card" [class.fresh]="e.fresh" [class.hot]="e.note?.hot">
+                    <span class="ev-ic"><mat-icon>{{ e.icon }}</mat-icon></span>
+                    <div class="ev-t"><b>{{ e.label }}</b><span>{{ e.note?.m ?? 'Ready' }}</span></div>
+                  </div>
+                }
+              </div>
+              @if (pendingCount() > 0) {
+                <div class="ev-more"><span class="sn-dot sn-dot--pulse" style="--c: #ffe600"></span>{{ pendingCount() }} more sections on the way</div>
+              }
+            </section>
+          } @else {
+            <!-- Before running -->
+            <div class="sn-card intro sn-enter">
+              <span class="sn-avatar-icon lg" [style.--c]="mod().color"><mat-icon>{{ mod().icon }}</mat-icon></span>
+              <h3 class="in-title">Ready to investigate this case</h3>
+              <p class="in-sub">
+                {{ steps().length }} specialist agents will check rules, registries, emails, documents and transactions — it takes about 10 seconds.
+                You'll get a verdict, the evidence behind it and recommended actions.
+              </p>
+              <div class="agents">
+                @for (s of steps(); track $index; let i = $index) {
+                  <span class="agent" [matTooltip]="agentNames[i] + ' · ' + agentTools[i]">
+                    <span class="sn-dot" [style.--c]="rc(s.c)"></span>{{ s.l }}<span class="ag-n sn-mono">{{ agentNames[i] }}</span>
+                  </span>
+                }
+              </div>
+              <button class="sn-btn sn-btn--filled big" (click)="run(J)"><mat-icon class="fill">play_arrow</mat-icon>Run investigation</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- No case selected -->
+        <div class="ws-body">
+          <div class="sn-card intro welcome sn-enter">
+            <span class="sn-avatar-icon lg" [style.--c]="mod().color"><mat-icon>{{ mod().icon }}</mat-icon></span>
+            <h3 class="in-title">{{ mod().tLabel }}</h3>
+            <p class="in-sub">Select a case to begin. Here is how it works:</p>
+            <ol class="how">
+              <li><span class="how-n">1</span><span><b>Pick a case</b> from the list — the riskiest are at the top.</span></li>
+              <li><span class="how-n">2</span><span><b>Run the investigation</b> — @if (module() === 'warranty') { six agents reopen the job cards, fingerprint the photographs and test the register. } @else { {{ steps().length }} specialist agents check rules, registries, emails, documents and transactions. }</span></li>
+              <li><span class="how-n">3</span><span><b>Review the verdict</b> and the evidence behind it, then decide what to do.</span></li>
+            </ol>
+            @if (queue().length) {
+              <button class="sn-btn sn-btn--filled" (click)="select(0)"><mat-icon>arrow_back</mat-icon>Open the top-ranked case</button>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+  }
+</div>

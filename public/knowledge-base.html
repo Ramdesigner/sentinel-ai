@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentinel AI — Mechanism Doctrine & Data Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&family=Google+Sans:wght@400..700&family=Google+Sans+Code:wght@400..600&display=swap" rel="stylesheet">
+<style>
+  h1,h2,h3{font-family:"Google Sans",sans-serif;font-weight:500} .card{border-radius:16px!important} code,pre,.mono{font-family:"Google Sans Code",monospace}
+
+  :root{--blue:#1a73e8;--ink:#1f1f1f;--mut:#5f6368;--bg:#f6f8fc;--card:#FFFFFF;--line:#e3e7ee;
+        --teal:#0F766E;--tealbg:#E6FBF7;--purp:#6D28D9;--purpbg:#F1EBFE;--coral:#C2410C;--coralbg:#FFF0E4;--amber:#B45309;--ambbg:#FEF6DE;--gray:#8A8D91}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:"Google Sans Flex","Google Sans",Roboto,sans-serif;line-height:1.65;font-size:15px}
+  .wrap{max-width:1060px;margin:0 auto;padding:40px 28px 80px}
+  h1{font-size:30px;color:var(--blue);letter-spacing:-.5px;line-height:1.2}
+  h2{font-size:21px;color:var(--blue);margin:44px 0 12px;letter-spacing:-.3px}
+  h3{font-size:16px;margin:22px 0 8px}
+  p{margin:10px 0;color:#1c1e21}
+  .sub{color:var(--mut);font-size:14px;margin-top:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .doctrine{display:flex;gap:0;flex-wrap:wrap;align-items:center;font-weight:700;font-size:16px;margin:14px 0}
+  .doctrine span{padding:8px 16px;border-radius:8px;margin-right:8px;margin-bottom:6px}
+  .d-r{background:var(--tealbg);color:var(--teal)} .d-m{background:var(--purpbg);color:var(--purp)}
+  .d-a{background:var(--coralbg);color:var(--coral)} .d-h{background:var(--ambbg);color:var(--amber)}
+  .arrow{color:var(--mut);margin-right:8px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin:12px 0}
+  th{background:#F5F6F7;text-align:left;padding:9px 12px;border:1px solid var(--line);font-size:12px;letter-spacing:.4px;color:var(--mut);text-transform:uppercase}
+  td{padding:8px 12px;border:1px solid var(--line);vertical-align:top}
+  .pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:5px;letter-spacing:.4px}
+  .p-r{background:var(--tealbg);color:var(--teal)} .p-m{background:var(--purpbg);color:var(--purp)}
+  .p-a{background:var(--coralbg);color:var(--coral)} .p-h{background:var(--ambbg);color:var(--amber)}
+  .callout{border-left:4px solid var(--blue);background:#EAF3FF;padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+  .warn{border-left-color:var(--coral);background:var(--coralbg)}
+  svg{display:block;margin:12px auto;max-width:100%}
+  svg text{font-family:"Google Sans Flex","Google Sans",Roboto,sans-serif}
+  .figcap{text-align:center;color:var(--mut);font-size:12.5px;margin-top:2px}
+  code{background:#F5F6F7;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12.5px}
+  ul{margin:8px 0 8px 22px} li{margin:4px 0}
+  .foot{color:var(--mut);font-size:12px;border-top:1px solid var(--line);margin-top:52px;padding-top:14px}
+  @media print{body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>Sentinel AI — Mechanism Doctrine &amp; Data Architecture</h1>
+<p class="sub">One document, two views: the economic funnel that explains <i>who processes how much</i>, and the architect's event-log view that defines <i>how it is actually built</i>. Rules detect · ML ranks · Agents investigate · Humans decide.</p>
+
+<h2>1 · The operating doctrine</h2>
+<div class="card">
+<div class="doctrine">
+  <span class="d-r">RULES detect</span><span class="arrow">→</span>
+  <span class="d-m">ML ranks</span><span class="arrow">→</span>
+  <span class="d-a">AGENTS investigate</span><span class="arrow">→</span>
+  <span class="d-h">HUMANS decide</span><span class="arrow">↻ labels feed back</span>
+</div>
+<p>Every capability is built in this order because each layer is a prerequisite for the next: rules need only clean data and generate the flags everything above consumes; ML needs rule flags plus human dispositions as labels; agents are expensive and non-deterministic and therefore run only on the filtered, ranked top of the funnel; multi-agent orchestration comes only after individual specialists beat a ~200-case human benchmark.</p>
+<p><b>Absolute prohibitions:</b> agents never scan raw transaction populations; agents never sit in a blocking or payment path (real-time decisions are rules + ML only, sub-second, replayable); agent outputs describe evidence and language patterns — humans alone conclude intent and disposition.</p>
+<p><b>Sanctioned exceptions:</b> (1) document-native schemes invert the front — LLM extraction runs first to turn contracts, receipts and bids into fields, then rules and ML run on the fields; (2) low-volume, high-value populations (CAPEX, top-50 vendors, large tenders, ~200 items) may go agent-first, with recurring findings formalised into rules; (3) email content is never ambient — governance first, metadata rules and ML population-wide, content only case-gated (E3) with named-authority approval.</p>
+</div>
+
+<h2>2 · View one — the Mechanism Funnel (the client conversation)</h2>
+<p>All 36 platform workflows, placed by dominant mechanism. The funnel narrows as it gets smarter: 16 deterministic workflows touch 100% of events; 9 models score and rank the flags; 11 agent-involved workflows — collapsed into four zones — work only the ranked queue; and every consequential outcome lands on the human floor.</p>
+
+<svg width="100%" viewBox="0 0 1000 848">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#65676B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="40" y="20" width="920" height="196" rx="14" fill="#E6FBF7" stroke="#0F766E" stroke-width="1"/>
+<text x="60" y="48" font-size="15" font-weight="800" fill="#0F766E">RULES — deterministic · 16 workflows · 100% of events · sub-second · replayable</text>
+<g font-size="12.5" fill="#134E48">
+<rect x="60" y="62" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="166" y="80" text-anchor="middle">Event screening (all modules)</text>
+<rect x="286" y="62" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="392" y="80" text-anchor="middle">Green-lane auto-clear</text>
+<rect x="512" y="62" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="618" y="80" text-anchor="middle">Red block · payment holds</text>
+<rect x="738" y="62" width="202" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="839" y="80" text-anchor="middle">Registry &amp; API checks</text>
+<rect x="60" y="98" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="166" y="116" text-anchor="middle">Amber-gate queue plumbing</text>
+<rect x="286" y="98" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="392" y="116" text-anchor="middle">Rules on extracted doc fields</text>
+<rect x="512" y="98" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="618" y="116" text-anchor="middle">Email governance pack (E0)</text>
+<rect x="738" y="98" width="202" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="839" y="116" text-anchor="middle">Metadata-only screening (E1)</text>
+<rect x="60" y="134" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="166" y="152" text-anchor="middle">Email alert queue · SLA</text>
+<rect x="286" y="134" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="392" y="152" text-anchor="middle">E3 content gate + lexicon</text>
+<rect x="512" y="134" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="618" y="152" text-anchor="middle">Channel-escape · hold capture</text>
+<rect x="738" y="134" width="202" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="839" y="152" text-anchor="middle">Pseudonymisation service</text>
+<rect x="60" y="170" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="166" y="188" text-anchor="middle">Supervision sampling · packs</text>
+<rect x="286" y="170" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="392" y="188" text-anchor="middle">Verdict labeling pipeline</text>
+<rect x="512" y="170" width="212" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="618" y="188" text-anchor="middle">Golden-case regression</text>
+<rect x="738" y="170" width="202" height="28" rx="6" fill="#fff" stroke="#99E0D3"/><text x="839" y="188" text-anchor="middle">Audit chain (append-only)</text>
+</g>
+<line x1="500" y1="216" x2="500" y2="244" stroke="#65676B" stroke-width="1.5" marker-end="url(#a1)"/><text x="514" y="235" font-size="12" fill="#65676B">flags</text>
+<rect x="90" y="248" width="820" height="164" rx="14" fill="#F1EBFE" stroke="#6D28D9" stroke-width="1"/>
+<text x="110" y="276" font-size="15" font-weight="800" fill="#6D28D9">ML — models · 9 workflows · score, match, rank the flags</text>
+<g font-size="12.5" fill="#3B1E78">
+<rect x="110" y="290" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="234" y="308" text-anchor="middle">Risk scoring &amp; queue ranking</text>
+<rect x="372" y="290" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="496" y="308" text-anchor="middle">Duplicate / fuzzy matching</text>
+<rect x="634" y="290" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="758" y="308" text-anchor="middle">Statistical anomalies · Benford</text>
+<rect x="110" y="326" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="234" y="344" text-anchor="middle">Cross-entity identity graph</text>
+<rect x="372" y="326" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="496" y="344" text-anchor="middle">Forgery / GenAI-artifact vision</text>
+<rect x="634" y="326" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="758" y="344" text-anchor="middle">Email baselines &amp; networks (E2)</text>
+<rect x="110" y="362" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="234" y="380" text-anchor="middle">Threshold recalibration</text>
+<rect x="372" y="362" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="496" y="380" text-anchor="middle">A/B threshold tests</text>
+<rect x="634" y="362" width="248" height="28" rx="6" fill="#fff" stroke="#D3C4F7"/><text x="758" y="380" text-anchor="middle">Whistleblower entity linking</text>
+</g>
+<line x1="500" y1="412" x2="500" y2="440" stroke="#65676B" stroke-width="1.5" marker-end="url(#a1)"/><text x="514" y="431" font-size="12" fill="#65676B">ranked case queue</text>
+<rect x="150" y="444" width="700" height="252" rx="14" fill="#FFF0E4" stroke="#C2410C" stroke-width="1"/>
+<text x="170" y="472" font-size="15" font-weight="800" fill="#C2410C">AGENTS · 11 workflows in 4 zones · flagged cases only · every tool call logged</text>
+<g font-size="12.5">
+<rect x="170" y="486" width="322" height="118" rx="8" fill="#fff" stroke="#F3C9A8"/>
+<text x="184" y="508" font-weight="700" fill="#C2410C">Zone 1 — case investigation</text>
+<text x="184" y="528" fill="#7A3A16">Orchestration · specialist tool runs · spawns</text>
+<text x="184" y="546" fill="#7A3A16">Narrative synthesis · critic pass · filing drafts</text>
+<text x="184" y="568" fill="#9A5B33">→ human signs every case file</text>
+<rect x="508" y="486" width="322" height="118" rx="8" fill="#fff" stroke="#F3C9A8"/>
+<text x="522" y="508" font-weight="700" fill="#C2410C">Zone 2 — document extraction (inverted)</text>
+<text x="522" y="528" fill="#7A3A16">Contract / receipt / bid extraction first</text>
+<text x="522" y="546" fill="#7A3A16">Doc-scheme investigation · CAPEX review</text>
+<text x="522" y="568" fill="#9A5B33">→ no SQL rule reads a PDF</text>
+<rect x="170" y="614" width="322" height="70" rx="8" fill="#fff" stroke="#F3C9A8"/>
+<text x="184" y="636" font-weight="700" fill="#C2410C">Zone 3 — gated email investigation</text>
+<text x="184" y="656" fill="#7A3A16">On-demand investigation · final report</text>
+<text x="184" y="674" fill="#9A5B33">→ inside the E3 legal gate only</text>
+<rect x="508" y="614" width="322" height="70" rx="8" fill="#fff" stroke="#F3C9A8"/>
+<text x="522" y="636" font-weight="700" fill="#C2410C">Zone 4 — drafting &amp; language interfaces</text>
+<text x="522" y="656" fill="#7A3A16">Rule drafts · NL hunts · evidence anchors · briefs</text>
+<text x="522" y="674" fill="#9A5B33">→ A writes · R executes · H ratifies</text>
+</g>
+<line x1="500" y1="696" x2="500" y2="724" stroke="#65676B" stroke-width="1.5" marker-end="url(#a1)"/>
+<rect x="240" y="728" width="520" height="66" rx="14" fill="#FEF6DE" stroke="#B45309" stroke-width="1"/>
+<text x="500" y="754" text-anchor="middle" font-size="15" font-weight="800" fill="#B45309">HUMANS decide — every consequential outcome</text>
+<text x="500" y="776" text-anchor="middle" font-size="12.5" fill="#8A6420">verdicts · releases · ratifications · content access · unmasking · signatures · ↻ labels feed back</text>
+</svg>
+<p class="figcap">Figure 1 — the Mechanism Funnel. All 36 workflows in their mechanism bands: volume narrows as intelligence rises; agents are the thin waist, not the foundation.</p>
+
+<div class="callout"><b>The one-breath client answer:</b> "You're right — and it's written into our build order. Rules run first, on everything, deterministically; they're what blocks a payment, and nothing non-deterministic is ever in that path. ML ranks what the rules flag. Agents only ever work the top of that ranked queue — investigators, not scanners — and they don't reach production until they beat a human-labeled benchmark. If you see an agent anywhere an if-statement belongs, that's a bug — file it."</div>
+
+<h2>3 · The full census — every workflow, classified</h2>
+<div class="card">
+<h3><span class="pill p-r">RULES / PLUMBING — 16</span></h3>
+<table><tr><th>Workflow</th><th>Note</th></tr>
+<tr><td>Event screening (P2P · T&amp;E · Loans · Claims)</td><td>Full versioned rule library; 100% of population</td></tr>
+<tr><td>Green-lane auto-clear</td><td>Rule decision, evidence auto-archived</td></tr>
+<tr><td>Red-lane block / payment-run hold</td><td>Rules-only by doctrine; sub-second; in the money path</td></tr>
+<tr><td>Registry &amp; API checks (MCA/GSTN/sanctions)</td><td>Deterministic lookups + rule evaluation of returned fields</td></tr>
+<tr><td>Amber-gate presentation &amp; SLA plumbing</td><td>The verdict itself is human</td></tr>
+<tr><td>Rules on extracted document fields</td><td>Runs after Zone-2 extraction</td></tr>
+<tr><td>Email governance pack (E0)</td><td>Legal prerequisite; nothing builds before signature</td></tr>
+<tr><td>Ambient email screening (E1)</td><td><b>Metadata only</b> — never body content ambiently</td></tr>
+<tr><td>Email alert queue &amp; SLA</td><td>Case-store plumbing; triage is human</td></tr>
+<tr><td>E3 content gate + lexicon pass</td><td>Named-authority approval; privilege screen first</td></tr>
+<tr><td>Channel-escape snapshot · deletion-attempt capture</td><td>Litigation-hold plumbing; the attempt becomes evidence</td></tr>
+<tr><td>Pseudonymised review / unmask workflow</td><td>Unmask = two-person human authorisation</td></tr>
+<tr><td>Supervision sampling + attestation packs</td><td>2% random + risk-weighted; IRDAI/SEBI exports</td></tr>
+<tr><td>Verdict labeling pipeline (SMRITI)</td><td>Data plumbing; consumes human decisions</td></tr>
+<tr><td>Golden-case regression suite</td><td>Deterministic gatekeeper on every prompt/model/rule change</td></tr>
+<tr><td>Audit chain</td><td>Merkle append-only; logs rule fires, tool calls, accesses, verdicts</td></tr></table>
+
+<h3><span class="pill p-m">ML / MODELS — 9</span></h3>
+<table><tr><th>Workflow</th><th>Note</th></tr>
+<tr><td>Risk scoring &amp; queue ranking (TULA)</td><td>Calibrated GBM; per-factor attribution</td></tr>
+<tr><td>Duplicate invoice / fuzzy matching</td><td>Perceptual hash + entity fuzzy match</td></tr>
+<tr><td>Statistical anomalies</td><td>Benford, clustering, velocity, round amounts</td></tr>
+<tr><td>Cross-entity exposure match (SETU)</td><td>Graph joins on the group identity graph</td></tr>
+<tr><td>Tamper / forgery / GenAI-artifact detection</td><td>Vision models — models, not agents</td></tr>
+<tr><td>Email behavioral signals (E2)</td><td>Metadata networks, per-person baselines, GNN community/broker</td></tr>
+<tr><td>Threshold recalibration (ABHYAS)</td><td>Champion–challenger; ship gated by human ratification</td></tr>
+<tr><td>A/B threshold tests</td><td>Parallel variants, measured catch/FP</td></tr>
+<tr><td>Whistleblower entity-resolution &amp; linking</td><td>Matching problem; agent adds only a corroboration pass</td></tr></table>
+
+<h3><span class="pill p-a">AGENT-INVOLVED — 11, in 4 zones</span></h3>
+<table><tr><th>Zone</th><th>Workflows</th><th>What the agent actually contributes</th></tr>
+<tr><td><b>1 · Case investigation</b></td><td>Orchestration · specialist runs · spawn requests · synthesis (PRAGYA) · critic pass · filing drafts</td><td>Planner decomposes one flagged case; specialists orchestrate deterministic tools; the LLM plans, reads and writes — humans sign every file</td></tr>
+<tr><td><b>2 · Document extraction</b></td><td>Contract/receipt/bid extraction · doc-scheme investigation · CAPEX/top-vendor review</td><td>The sanctioned inversion; recurring findings become rules</td></tr>
+<tr><td><b>3 · Gated email investigation</b></td><td>On-demand investigation · final report</td><td>Inside E3 only; agent translates briefs → rule specs and narrates; retrieval and rule execution stay deterministic</td></tr>
+<tr><td><b>4 · Drafting &amp; language interfaces</b></td><td>SHODH rule drafts · evidence-anchor extraction · NL hunts · shift-report narration</td><td>A writes → R executes → H ratifies; the deterministic middle does the work</td></tr></table>
+<p class="sub"><span class="pill p-h">HUMAN</span>&nbsp; is not a count — it is the floor: verdicts, releases, ratifications, content access, unmasking, signatures. Every agent zone terminates there.</p>
+</div>
+
+<h2>4 · Why the funnel is the <i>economic</i> view — and what the build view must add</h2>
+<p>The funnel answers "who processes how much" — correct for the client conversation, and correct as cost allocation. Implemented literally as a pipeline, it produces four architectural defects:</p>
+<div class="card">
+<ul>
+<li><b>No upward paths.</b> A pure funnel cannot express operational re-entry: an agent's mid-case finding must re-score the case, retro-flag related cleared events, and inject parameters (a bank-statement UTR) into new rules. Downstream discoveries must be able to revise upstream verdicts — otherwise a fraud cleared once stays cleared forever.</li>
+<li><b>Bands read as sequential services.</b> Built as rules-service → ML-service → agent-service, you get three systems, three states, three definitions of "the case". The correct substrate is <b>one append-only event log</b> with rules, ML, agents and the case store as <i>subscribers</i>. The funnel is who-pays; the log is how-it-flows.</li>
+<li><b>Humans drawn as an oracle.</b> The amber band is the scarcest, slowest, noisiest component in the system. It needs a capacity model: SLA-priority admission, auto-escalation on breach, sampling under saturation, and measurement of inter-reviewer disagreement — noisy human labels poison the entire learning loop.</li>
+<li><b>Cross-cutting planes forced into bands.</b> Audit chain, case-state, pseudonymisation, gates and the learning loop are not funnel stages — they are vertical planes touching every band. The audit chain must log an agent tool call and a human unmask exactly as it logs a rule fire.</li>
+</ul>
+<p>Two smaller obligations: <b>cleared ≠ exited</b> — the green-lane population still flows through asynchronous ML sweeps (batch Benford/clustering over cleared events), or under-threshold schemes hide forever; and the <b>ranked queue is a first-class component</b>, not an arrow — it owns priority (materiality × score × SLA), idempotent merge (re-flagged events join open cases, never duplicate them) and admission control (agent token budgets as backpressure).</p>
+</div>
+
+<h2>5 · View two — the Architect's View (the build blueprint)</h2>
+<p>Same four mechanism tiers, honest topology: a trusted-data plinth, one event log as the spine, compute tiers as subscribers, the queue and the human console as governed components, three vertical planes, and the re-entry loops drawn explicitly.</p>
+
+<svg width="100%" viewBox="0 0 1000 690">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#65676B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#C2410C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="40" y="612" width="640" height="44" rx="10" fill="#F5F6F7" stroke="#C9CCD1"/>
+<text x="360" y="639" text-anchor="middle" font-size="13.5" font-weight="700" fill="#5F6368">STAGE 0 · TRUSTED DATA — replicas · dbt semantic layer · tested views · read-only roles</text>
+<rect x="40" y="520" width="640" height="64" rx="10" fill="#E9F0FB" stroke="#1877F2" stroke-width="1.2"/>
+<text x="360" y="548" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1256B0">APPEND-ONLY EVENT LOG — the spine (Kafka)</text>
+<text x="360" y="568" text-anchor="middle" font-size="12" fill="#4A6FA5">every event · flag · finding · verdict · policy change — one stream, many subscribers</text>
+<line x1="360" y1="612" x2="360" y2="588" stroke="#65676B" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="52" y="384" width="188" height="108" rx="10" fill="#E6FBF7" stroke="#0F766E"/>
+<text x="146" y="410" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F766E">RULES ENGINE</text>
+<text x="146" y="430" text-anchor="middle" font-size="11.5" fill="#134E48">policy-as-code · versioned</text>
+<text x="146" y="446" text-anchor="middle" font-size="11.5" fill="#134E48">100% consume · sub-second</text>
+<text x="146" y="462" text-anchor="middle" font-size="11.5" fill="#134E48">blocks &amp; holds live here</text>
+<text x="146" y="480" text-anchor="middle" font-size="11.5" fill="#0F766E">emits: flags · clears · blocks</text>
+<rect x="266" y="384" width="188" height="108" rx="10" fill="#F1EBFE" stroke="#6D28D9"/>
+<text x="360" y="410" text-anchor="middle" font-size="13.5" font-weight="800" fill="#6D28D9">ML SCORERS</text>
+<text x="360" y="430" text-anchor="middle" font-size="11.5" fill="#3B1E78">rank · match · graph · vision</text>
+<text x="360" y="446" text-anchor="middle" font-size="11.5" fill="#3B1E78">async sweeps incl. CLEARED</text>
+<text x="360" y="462" text-anchor="middle" font-size="11.5" fill="#3B1E78">population (cleared ≠ exited)</text>
+<text x="360" y="480" text-anchor="middle" font-size="11.5" fill="#6D28D9">emits: scores · retro-flags</text>
+<rect x="480" y="384" width="200" height="108" rx="10" fill="#FFF0E4" stroke="#C2410C"/>
+<text x="580" y="410" text-anchor="middle" font-size="13.5" font-weight="800" fill="#C2410C">AGENT RUNTIME</text>
+<text x="580" y="430" text-anchor="middle" font-size="11.5" fill="#7A3A16">durable runs · MCP tools (RO)</text>
+<text x="580" y="446" text-anchor="middle" font-size="11.5" fill="#7A3A16">token budgets · temp 0 · schemas</text>
+<text x="580" y="462" text-anchor="middle" font-size="11.5" fill="#7A3A16">post-event only · never blocks</text>
+<text x="580" y="480" text-anchor="middle" font-size="11.5" fill="#C2410C">emits: findings · drafts · spawns</text>
+<line x1="146" y1="520" x2="146" y2="496" stroke="#0F766E" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="360" y1="520" x2="360" y2="496" stroke="#6D28D9" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="580" y1="520" x2="580" y2="496" stroke="#C2410C" stroke-width="1.4" marker-end="url(#a2)"/>
+<path d="M 620 492 C 660 520, 660 540, 640 552" fill="none" stroke="#C2410C" stroke-width="1.4" stroke-dasharray="5 5" marker-end="url(#a3)"/>
+<text x="700" y="512" font-size="11.5" fill="#C2410C">findings return as events:</text>
+<text x="700" y="528" font-size="11.5" fill="#C2410C">retro-score · rule params (UTR)</text>
+<rect x="230" y="272" width="260" height="76" rx="10" fill="#FFFFFF" stroke="#1877F2" stroke-width="1.2"/>
+<text x="360" y="296" text-anchor="middle" font-size="13" font-weight="800" fill="#1256B0">RANKED CASE QUEUE</text>
+<text x="360" y="314" text-anchor="middle" font-size="11.5" fill="#4A6FA5">priority = materiality × score × SLA</text>
+<text x="360" y="330" text-anchor="middle" font-size="11.5" fill="#4A6FA5">idempotent merge · admission = agent budget</text>
+<line x1="330" y1="384" x2="345" y2="348" stroke="#6D28D9" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="430" y1="348" x2="530" y2="384" stroke="#C2410C" stroke-width="1.4" marker-end="url(#a2)"/>
+<text x="470" y="352" font-size="11" fill="#65676B">pops top-of-queue</text>
+<rect x="230" y="150" width="260" height="76" rx="10" fill="#FEF6DE" stroke="#B45309" stroke-width="1.2"/>
+<text x="360" y="174" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">HUMAN CONSOLE — rate-limited service</text>
+<text x="360" y="192" text-anchor="middle" font-size="11.5" fill="#8A6420">capacity model · SLA escalation · saturation → sampling</text>
+<text x="360" y="208" text-anchor="middle" font-size="11.5" fill="#8A6420">inter-reviewer disagreement measured</text>
+<line x1="360" y1="272" x2="360" y2="230" stroke="#B45309" stroke-width="1.4" marker-end="url(#a2)"/>
+<line x1="580" y1="384" x2="452" y2="212" stroke="#C2410C" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#a3)"/>
+<text x="540" y="286" font-size="11" fill="#C2410C">case files → review</text>
+<path d="M 300 230 C 260 250, 260 262, 296 272" fill="none" stroke="#B45309" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#a2)"/>
+<text x="140" y="256" font-size="11" fill="#B45309">backpressure</text>
+<rect x="712" y="150" width="248" height="128" rx="10" fill="#FFFFFF" stroke="#C9CCD1"/>
+<text x="836" y="174" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1256B0">PLANE 1 · CASE-STATE STORE</text>
+<text x="836" y="194" text-anchor="middle" font-size="11.5" fill="#5F6368">one definition of "the case"</text>
+<text x="836" y="210" text-anchor="middle" font-size="11.5" fill="#5F6368">materialised from the log</text>
+<text x="836" y="226" text-anchor="middle" font-size="11.5" fill="#5F6368">all tiers read/write via events</text>
+<text x="836" y="252" text-anchor="middle" font-size="11" fill="#9A9DA1">shared store from day one — no module silos</text>
+<rect x="712" y="292" width="248" height="128" rx="10" fill="#FFFFFF" stroke="#C9CCD1"/>
+<text x="836" y="316" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1256B0">PLANE 2 · GOVERNANCE &amp; AUDIT</text>
+<text x="836" y="336" text-anchor="middle" font-size="11.5" fill="#5F6368">Merkle chain over everything:</text>
+<text x="836" y="352" text-anchor="middle" font-size="11.5" fill="#5F6368">rule fires = tool calls = accesses</text>
+<text x="836" y="368" text-anchor="middle" font-size="11.5" fill="#5F6368">gates · pseudonymisation · holds</text>
+<text x="836" y="394" text-anchor="middle" font-size="11" fill="#9A9DA1">touches every tier equally</text>
+<rect x="712" y="434" width="248" height="150" rx="10" fill="#FFFFFF" stroke="#C9CCD1"/>
+<text x="836" y="458" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1256B0">PLANE 3 · LEARNING LOOP</text>
+<text x="836" y="478" text-anchor="middle" font-size="11.5" fill="#5F6368">dispositions → labels → retrain</text>
+<text x="836" y="494" text-anchor="middle" font-size="11.5" fill="#5F6368">champion–challenger · drift watch</text>
+<text x="836" y="510" text-anchor="middle" font-size="11.5" fill="#5F6368">drafted rules → human ratify</text>
+<text x="836" y="526" text-anchor="middle" font-size="11.5" fill="#5F6368">→ policy v+1 ships to Rules</text>
+<text x="836" y="552" text-anchor="middle" font-size="11" fill="#9A9DA1">golden-case regression gates changes</text>
+<path d="M 712 500 C 400 620, 220 560, 160 496" fill="none" stroke="#0F766E" stroke-width="1.2" stroke-dasharray="5 5" marker-end="url(#a2)"/>
+<text x="430" y="600" font-size="11" fill="#0F766E">policy v+1 → rules engine (signed)</text>
+</svg>
+<p class="figcap">Figure 2 — the Architect's View. The funnel's tiers become subscribers to one event log; the queue and the human console are governed components with explicit semantics; three planes cross everything; re-entry loops (coral dashed) let downstream discoveries revise upstream state.</p>
+
+<h2>6 · Component obligations (the parts the arrows hide)</h2>
+<div class="card">
+<table><tr><th>Component</th><th>Obligations</th></tr>
+<tr><td><b>Event log</b></td><td>Append-only; canonical schemas per event type (txn, flag, score, finding, verdict, policy); replayable — any tier can be rebuilt from the log</td></tr>
+<tr><td><b>Ranked case queue</b></td><td>Priority = materiality × score × SLA-age; idempotent merge on entity keys (re-flags join open cases); admission control = agent token/compute budget; dead-letter with human alert</td></tr>
+<tr><td><b>Human console</b></td><td>Throughput measured; SLA-breach auto-escalation; saturation policy (risk-weighted sampling, never silent drop); dual-review sampling to measure inter-reviewer disagreement; disagreement feeds label-quality weighting</td></tr>
+<tr><td><b>Re-entry events</b></td><td>Agent finding → case re-score; entity match → retro-flag cleared events; evidence anchor (UTR, hash) → rule parameter, human-armed; all re-entries logged with provenance</td></tr>
+<tr><td><b>Async cleared-population sweeps</b></td><td>Nightly/weekly ML over green-lane history (Benford, clustering, network drift); output enters the same queue — cleared ≠ exited</td></tr>
+<tr><td><b>Agent runtime</b></td><td>Durable workflows; read-only MCP tools + <code>write_case_file</code> as the only write; temperature 0, schema-validated output; per-case budgets; model tier chosen by orchestrator on materiality; golden-case regression on any prompt/model change</td></tr>
+<tr><td><b>Learning plane</b></td><td>Nothing ships without human ratification; every promotion out-of-time validated; drift monitors on all rules and models; policy versions signed and chain-anchored</td></tr></table>
+</div>
+
+<h2>7 · Stage gates (advancement is gated, not scheduled)</h2>
+<div class="card">
+<table><tr><th>Gate</th><th>Must be true before advancing</th></tr>
+<tr><td>Stage 0 → 1 (Rules)</td><td>Semantic views tested &amp; documented; daily refresh stable</td></tr>
+<tr><td>Stage 1 → 2 (ML)</td><td>Deduplicated queue live; <b>~200-case human-labeled benchmark exists</b></td></tr>
+<tr><td>Stage 2 → 3 (Agents)</td><td>Ranked queue with decomposable, explainable scores</td></tr>
+<tr><td>Stage 3 → 4 (Multi-agent)</td><td>≥2 specialists at ≥90% FP-agreement / ≥95% recall vs benchmark, in production</td></tr>
+<tr><td>Email E0 → E1</td><td>Signed governance pack (DPDP, privilege protocol, notification)</td></tr>
+<tr><td>Email E2 → E3</td><td>Documented case threshold + named-authority written approval, per instance</td></tr>
+<tr><td>Any → next</td><td>Audit trail complete for the current stage's outputs</td></tr></table>
+</div>
+
+<div class="callout warn"><b>The five mistakes this architecture exists to prevent:</b> starting with agents · starting email monitoring with content · skipping the labeled benchmark · module-specific case stores · multi-agent before single agents are proven. Add the architect's sixth: <b>building the funnel as a pipeline instead of as subscribers to one log</b> — it is how good doctrine becomes bad plumbing.</div>
+
+<p class="foot">Sentinel AI — Integrity Command Centre · Mechanism Doctrine &amp; Data Architecture · consolidated reference (client funnel + engineering blueprint) · sell with Figure 1, build from Figure 2.</p>
+</div></body>
+</html>

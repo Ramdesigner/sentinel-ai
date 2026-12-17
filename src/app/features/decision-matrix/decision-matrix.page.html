@@ -1,0 +1,91 @@
+<div class="sn-page">
+  <sn-page-header icon="rule" color="#af52de" title="Decision Matrix"
+    subtitle="Score sets the risk band; band and evidence set the decision. A person makes the final call." />
+
+  <div class="wrap">
+    <div class="top">
+      <section class="sn-card">
+        <div class="sn-card__head"><h3 class="sn-card__title">Risk band × evidence → decision</h3></div>
+        <div class="matrix">
+          <span></span>
+          @for (h of cols; track h) { <span class="col-h">{{ h }}</span> }
+          @for (r of rows(); track r.name) {
+            <div class="row-h">
+              <b><span class="sn-dot" [style.--c]="r.color"></span>{{ r.name }}</b>
+              <span class="sn-mono">{{ r.range }}</span>
+            </div>
+            @for (c of r.cells; track $index) {
+              <div class="cell" [class.on]="c.on" [style.--c]="c.color">
+                <span>{{ c.text }}</span>
+                @if (c.on) { <span class="here">◉ Sample case</span> }
+              </div>
+            }
+          }
+        </div>
+      </section>
+
+      <section class="sn-card">
+        <div class="sn-card__head">
+          <h3 class="sn-card__title">Sample case · SEN-P2P-0870</h3>
+          <button class="sn-btn sn-btn--sm" (click)="open('SEN-P2P-0870')">Open in Triage →</button>
+        </div>
+        @let r = result();
+        <div class="verdict" [style.--c]="r.color">
+          <div class="ring" [style.--p]="r.score"><span class="sn-num">{{ r.score }}</span></div>
+          <div class="v-text" aria-live="polite">
+            <span class="sn-chip" [style.--c]="r.color">{{ r.bandName }} risk · evidence {{ r.evidence }}</span>
+            <div class="decision">{{ r.decision }}</div>
+          </div>
+        </div>
+        @for (s of signals; track s[0]) {
+          <div class="sig">
+            <span>{{ s[1] }}</span>
+            <div class="sn-meter" [style.--c]="strengthColor(r.st[s[0]])" [style.--v]="r.st[s[0]] + '%'"><i></i></div>
+            <span class="sn-mono n">{{ r.st[s[0]] }}</span>
+          </div>
+        }
+        <div class="sig">
+          <span>Schema match · SCH-P2P-07</span>
+          <span></span>
+          <span class="sn-mono n bonus">+{{ r.schema }}</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="sn-card">
+      <div class="sn-card__head">
+        <h3 class="sn-card__title">Weightings · sandbox</h3>
+        <span class="live" [style.--c]="result().color">Score <b class="sn-num">{{ result().score }}</b></span>
+        <button class="sn-btn sn-btn--sm" (click)="reset()"><mat-icon>restart_alt</mat-icon>Reset to v3</button>
+      </div>
+      <div class="knobs">
+        <div>
+          <div class="group">Signal weights</div>
+          @for (s of signals; track s[0]) {
+            <label class="slider">
+              <span>{{ s[1] }}</span>
+              <input type="range" min="0" max="40" [value]="w()[s[0]]" (input)="set(s[0], $event)" />
+              <output class="sn-mono">{{ w()[s[0]] }}</output>
+            </label>
+          }
+        </div>
+        <div>
+          <div class="group">Similarity thresholds</div>
+          @for (t of thresholds; track t.key) {
+            <label class="slider">
+              <span>{{ t.label }}</span>
+              <input type="range" [min]="t.min" [max]="t.max" [value]="w()[t.key]" (input)="set(t.key, $event)" />
+              <output class="sn-mono">{{ w()[t.key] }}%</output>
+            </label>
+          }
+          <div class="group">Schema matching</div>
+          <label class="slider">
+            <span>Schema-match bonus</span>
+            <input type="range" min="0" max="30" [value]="w()['schema']" (input)="set('schema', $event)" />
+            <output class="sn-mono">{{ w()['schema'] }}</output>
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,145 @@
+<div class="sn-page">
+  <sn-page-header
+    icon="language"
+    color="#007aff"
+    title="Integrity 360"
+    subtitle="Where risk sits today — by module, entity and party."
+  >
+    <button type="button" class="sn-btn sn-btn--filled" (click)="ui.go('briefing')"><mat-icon>summarize</mat-icon>Audit Committee pack</button>
+    <button type="button" class="sn-btn" (click)="ui.go('warroom')"><mat-icon>radar</mat-icon>War room</button>
+  </sn-page-header>
+
+  <div class="i360">
+    <div class="kpis">
+      @for (k of kpis; track k.label; let i = $index) {
+        <sn-stat class="sn-enter" [style.--i]="i" [label]="k.label" [value]="k.value" [sub]="k.sub" [icon]="k.icon" [color]="k.color" [colorValue]="k.tone" />
+      }
+    </div>
+
+    <!-- Risk by module -->
+    <div class="section-head">
+      <h2>Risk by module</h2>
+      @if (mod()) { <button type="button" class="sn-btn sn-btn--text sn-btn--sm" (click)="mod.set(null)">clear ×</button> }
+    </div>
+    <div class="mods">
+      @for (m of modules; track m.id; let i = $index) {
+        <div class="sn-card sn-card--accent sn-card--hover mod sn-enter" [class.on]="mod() === m.id" [style.--accent]="m.color" [style.--i]="i">
+          <div class="mod-filter" role="button" tabindex="0" [attr.aria-pressed]="mod() === m.id"
+            (click)="toggleModule(m.id)" (keydown.enter)="toggleModule(m.id)">
+            <div class="mod-head">
+              <mat-icon class="sm" [style.color]="m.color">{{ m.icon }}</mat-icon>
+              <span class="mod-name">{{ m.name }}</span>
+              <span class="mod-rules sn-mono">{{ m.rules }} rules</span>
+            </div>
+            <div class="mod-nums">
+              <div><b class="sn-num">{{ m.open }}</b><span>Open cases</span></div>
+              <div><b class="sn-num" style="color: var(--g-red)">{{ m.critical }}</b><span>Critical</span></div>
+              <div><b class="sn-num" style="color: var(--g-amber)">{{ m.employees }}</b><span>Employee flags</span></div>
+            </div>
+          </div>
+          @if (m.top; as top) {
+            <button type="button" class="top-case" (click)="openCase(top.id)">
+              <span class="tc-label">Top case →</span>
+              <span class="tc-row">
+                <b class="sn-mono" [style.color]="sc(top.riskScore)">{{ top.riskScore }}</b>
+                <span class="tc-subject">{{ top.subject }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="middle">
+      <div class="sn-card heat-card">
+        <div class="sn-card__head">
+          <div class="sn-card__title">Entities</div>
+          @if (ent()) {
+            <button type="button" class="sn-btn sn-btn--text sn-btn--sm" (click)="ent.set(null)">clear ×</button>
+          }
+        </div>
+        <div class="heat">
+          @for (e of entities; track e.id) {
+            <button type="button" class="tile" [class.on]="ent() === e.id" [style.--c]="e.color" [attr.aria-pressed]="ent() === e.id" (click)="toggleEntity(e.id)">
+              <span class="tile-top">
+                <span class="tile-id sn-mono">{{ e.id }}</span>
+                <span class="tile-risk sn-num">{{ e.risk }}</span>
+              </span>
+              <span class="tile-name">{{ e.name }}</span>
+              <span class="tile-meter"><i [style.width.%]="e.risk"></i></span>
+              <span class="tile-stats">
+                <span>{{ e.alerts }} alerts</span>
+                <span class="crit">{{ e.critical }} crit</span>
+                <span class="emp" matTooltip="Employees flagged"><mat-icon>person</mat-icon>{{ e.employees }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="sn-card reg-card">
+        <div class="sn-card__head reg-head">
+          <div class="sn-card__title">Risky parties · {{ shown().length }}</div>
+          <span class="hint">
+            @if (ent()) { entity {{ ent() }} · }
+            @if (mod(); as m) { {{ moduleNames[m] }} }
+          </span>
+        </div>
+        <div class="sn-tabs type-tabs">
+          @for (t of types; track t.id) {
+            <button type="button" class="sn-tab" [class.active]="ptype() === t.id" (click)="ptype.set(t.id)">
+              @if (typeColor[t.id]; as c) { <span class="sn-dot" [style.--c]="c"></span> }
+              {{ t.id }} · {{ t.count }}
+            </button>
+          }
+        </div>
+        <div class="reg-scroll">
+          <div class="reg-inner">
+            <table class="sn-table reg">
+              <thead>
+                <tr>
+                  <th>Score</th>
+                  <th>Party</th>
+                  <th class="wide">Type</th>
+                  <th class="wide">Module</th>
+                  <th class="wide">Entity</th>
+                  <th>Why flagged</th>
+                  <th>Sentinel view</th>
+                  <th class="wide" aria-label="Case"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of shown(); track p.type + p.name + p.caseId) {
+                  <tr class="clickable" tabindex="0" (click)="openCase(p.caseId)" (keydown.enter)="openCase(p.caseId)">
+                    <td><b class="score sn-mono" [style.color]="sc(p.score)">{{ p.score }}</b></td>
+                    <td class="party">
+                      {{ p.name }}
+                      <span class="party-meta">
+                        <span [style.color]="typeColor[p.type]">{{ p.type }}</span> · {{ moduleNames[p.module] }} · {{ p.entity }}
+                        <span class="sn-mono case-ref">{{ p.caseId }} →</span>
+                      </span>
+                    </td>
+                    <td class="wide"><span class="tag"><span class="sn-dot" [style.--c]="typeColor[p.type]"></span>{{ p.type }}</span></td>
+                    <td class="wide nowrap"><span class="tag"><span class="sn-dot" [style.--c]="moduleColor[p.module]"></span>{{ moduleNames[p.module] }}</span></td>
+                    <td class="wide sn-mono">{{ p.entity }}</td>
+                    <td class="why">{{ p.why }}</td>
+                    <td>
+                      @if (p.tier && tierOf[p.tier]; as t) {
+                        <span class="sn-chip sn-chip--sm" [style.--c]="t.color">{{ t.label }}</span>
+                      } @else {
+                        <span class="sn-faint">—</span>
+                      }
+                    </td>
+                    <td class="wide case-id sn-mono">{{ p.caseId }} →</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="8" class="none">No parties match these filters.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

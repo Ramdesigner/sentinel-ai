@@ -1,0 +1,38 @@
+:host { display: block; min-width: 0; }
+.tiers { padding: 0; overflow: hidden; }
+.head { padding: 12px 16px; border-bottom: 1px solid var(--sn-border); }
+
+.tier {
+  display: grid;
+  grid-template-columns: 36px 150px minmax(0, 1fr);
+  gap: 0 14px;
+  padding: 14px 16px 0;
+}
+.tier + .tier { padding-top: 0; }
+.tier + .tier .who, .tier + .tier .body { border-top: 1px solid var(--sn-border); padding-top: 14px; }
+.tier + .tier .rail { padding-top: 14px; }
+
+/* vertical rail: icon, then a straight down-arrow to the next tier */
+.rail { display: flex; flex-direction: column; align-items: center; }
+.down { flex: 1; width: 0; min-height: 16px; margin-top: 6px; border-left: 1.5px solid var(--sn-border-strong); position: relative; }
+.down::after { content: ''; position: absolute; left: -5px; bottom: -1px; border: 4.5px solid transparent; border-top: 6px solid var(--sn-border-strong); border-bottom: 0; }
+
+.who { min-width: 0; padding-bottom: 14px; }
+.verb { font: 600 14px/1.25 var(--sn-font-display); letter-spacing: -.01em; color: var(--sn-text); margin-top: 1px; }
+.count { font-size: 12px; color: var(--sn-text-2); margin-top: 6px; b { font-size: 18px; font-weight: 600; color: var(--sn-text); } }
+.share { height: 4px; margin-top: 8px; border-radius: 4px; background: var(--sn-surface-3); overflow: hidden; i { display: block; height: 100%; border-radius: inherit; background: var(--c); } }
+
+.body { min-width: 0; padding-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.wf { font: 500 11.5px/1 var(--sn-font); padding: 5px 7px; border-radius: 6px; color: var(--sn-text-2); background: var(--sn-surface-2); }
+.zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; }
+.zone { display: flex; align-items: center; gap: 8px; min-width: 0; > .mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; margin-top: 1px; } }
+.z { font-size: 10.5px; font-weight: 600; color: var(--sn-text-3); margin-right: 6px; }
+.zt { font: 500 12.5px/1.3 var(--sn-font-display); color: var(--sn-text); }
+.foot { display: flex; align-items: flex-start; gap: 6px; font-size: 11.5px; line-height: 1.5; color: var(--sn-text-2); }
+.foot .mat-icon { font-size: 14px; width: 14px; height: 14px; flex: none; margin-top: 2px; }
+
+@media (max-width: 760px) {
+  .tier { grid-template-columns: 36px minmax(0, 1fr); }
+  .body { grid-column: 2; }
+}

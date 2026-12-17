@@ -1,0 +1,313 @@
+<sn-page-header
+  icon="psychology"
+  color="#af52de"
+  title="Intelligence Engine"
+  subtitle="400 rules · A/B testing · Feedback loop · Pattern library · Auto-disposition"
+>
+  <span class="hdr-chip"><mat-icon class="fill" style="color: var(--g-green)">verified</mat-icon><b>97.2%</b> Accuracy</span>
+  <span class="hdr-chip"><mat-icon class="fill" style="color: var(--g-pink)">pattern</mat-icon><b>{{ patternsCount }}</b> Patterns</span>
+</sn-page-header>
+
+<nav class="sn-utabs tabs">
+  @for (t of tabs; track t.id) {
+    <button class="sn-utab tab" [class.active]="tab() === t.id" (click)="tab.set(t.id)">
+      <mat-icon [style.color]="tab() === t.id ? t.c : null">{{ t.icon }}</mat-icon>{{ t.l }}
+    </button>
+  }
+</nav>
+
+@switch (tab()) {
+  <!-- ── Rule performance ─────────────────────────────────────────── -->
+  @case ('rules') {
+    <div class="toolbar">
+      <div class="filters">
+        @for (m of moduleFilters; track m.id) {
+          <button class="fchip" [class.on]="mod() === m.id" (click)="mod.set(m.id)"><mat-icon [style.color]="m.c">{{ m.icon }}</mat-icon>{{ m.l }}</button>
+        }
+      </div>
+      <div class="sn-tabs">
+        @for (s of sorts; track s.id) {
+          <button class="sn-tab" [class.active]="sort() === s.id" (click)="sort.set(s.id)"><mat-icon>{{ s.icon }}</mat-icon>{{ s.l }}</button>
+        }
+      </div>
+    </div>
+    <div class="hint">Click a rule to open its detail and accuracy trend</div>
+    <div class="grid" style="--min: 300px">
+      @for (r of rules(); track r.id; let i = $index) {
+        @let c = statusColor(r.status);
+        <div class="sn-card sn-card--tight sn-card--accent sn-card--hover rule sn-enter" [style.--accent]="c" [style.--i]="i"
+          (click)="openRule(r.id)" (keydown.enter)="openRule(r.id)" tabindex="0" role="button" [attr.aria-label]="'Open ' + r.name">
+          <div class="sn-row">
+            <sn-module-chip [module]="r.module" [small]="true" />
+            <span class="sn-chip sn-chip--sm" [style.--c]="c">{{ statusLabel(r.status) }}</span>
+          </div>
+          <div class="rule-name sn-ellipsis" [matTooltip]="r.name" matTooltipShowDelay="600">{{ r.name }}</div>
+          <div class="rule-id sn-mono">{{ r.id }}</div>
+          <div class="metrics">
+            <div><div class="ml">Accuracy</div><div class="mv sn-num" [style.color]="c">{{ r.accuracy }}%</div></div>
+            <div><div class="ml">False positives</div><div class="mv sn-num" [style.color]="fpColor(r.fpRate)">{{ r.fpRate }}%</div></div>
+            <div><div class="ml">Detections</div><div class="mv sn-num"><sn-count [value]="r.detections" /></div></div>
+          </div>
+          <div class="trend">
+            <div class="sn-row-between">
+              <span class="ml">Accuracy · last 9 periods</span>
+              <span class="cal sn-mono">Calibrated {{ r.calibrated }}</span>
+            </div>
+            <sn-chart class="trend-chart" [options]="trendOpts(r)" [height]="44" />
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ── A/B threshold tests ──────────────────────────────────────── -->
+  @case ('abtests') {
+    <div class="sn-card sn-enter chart-card">
+      <div class="sn-card__head"><span class="sn-card__title">Catch rate · control vs variant</span><span class="sn-faint sn-small">{{ abTests.length }} tests</span></div>
+      <sn-chart [options]="abOpts" [height]="200" />
+    </div>
+    <div class="grid" style="--min: 400px">
+      @for (t of abTests; track t.id; let i = $index) {
+        @let wc = t.winner === 'control' ? G.blue : G.green;
+        <div class="sn-card sn-card--hover sn-enter" [style.--i]="i">
+          <div class="sn-row">
+            <sn-module-chip [module]="t.module" [small]="true" />
+            <span class="sn-chip sn-chip--sm" [style.--c]="t.status === 'completed' ? G.green : G.amber">
+              @if (t.status === 'running') { <span class="sn-dot sn-dot--pulse" [style.--c]="G.amber"></span> }{{ t.status.charAt(0).toUpperCase() + t.status.slice(1) }}
+            </span>
+            <span class="meta sn-mono">{{ t.id }} · Day {{ t.days }}</span>
+          </div>
+          <div class="rule-name">{{ t.rule }}</div>
+          <div class="ab">
+            @for (arm of [{ k: 'control', l: 'Control', v: t.control, s: t.sampleA, c: t.catchA, fp: t.fpA, col: G.blue }, { k: 'variant', l: 'Variant', v: t.variant, s: t.sampleB, c: t.catchB, fp: t.fpB, col: G.amber }]; track arm.k) {
+              <div class="arm" [class.win]="t.winner === arm.k" [style.--c]="arm.col">
+                <div class="sn-row-between">
+                  <span class="ml arm-l"><span class="sn-dot" [style.--c]="arm.col"></span>{{ arm.l }}</span>
+                  @if (t.winner === arm.k) { <span class="sn-chip sn-chip--sm" [style.--c]="G.green"><mat-icon>emoji_events</mat-icon>Winner</span> }
+                </div>
+                <div class="arm-v sn-mono">{{ arm.v }}</div>
+                <div class="arm-stats">
+                  Sample: <b>{{ arm.s }}</b><br />
+                  Caught: <b style="color: var(--g-green)">{{ arm.c }}</b> · FP: <b style="color: var(--g-red)">{{ arm.fp }}</b>
+                </div>
+                <div class="catch">
+                  <div class="sn-meter" [style.--c]="arm.col"><i [style.--v]="rate(arm.c, arm.s) + '%'"></i></div>
+                  <span class="sn-mono">{{ rate(arm.c, arm.s) }}% catch</span>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="lift" [style.--c]="wc"><mat-icon>insights</mat-icon><span>{{ t.lift }}</span></div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ── Feedback loop ────────────────────────────────────────────── -->
+  @case ('feedback') {
+    <div class="feedback-grid">
+      <div class="sn-card sn-enter">
+        <div class="sn-card__head">
+          <span class="sn-avatar-icon xs" [style.--c]="G.indigo"><mat-icon>autorenew</mat-icon></span>
+          <span class="sn-card__title">Closed-loop learning pipeline <span class="sn-faint">— last 90 days</span></span>
+        </div>
+        <sn-chart [options]="funnelOpts" [height]="220" />
+      </div>
+      <div class="sn-card sn-enter" style="--i: 1">
+        <div class="sn-card__head"><span class="sn-card__title">Alert disposition</span></div>
+        <sn-chart [options]="dispositionOpts" [height]="220" />
+      </div>
+    </div>
+    <div class="narrative sn-enter" style="--i: 2">
+      Of {{ stats.generated.toLocaleString() }} alerts generated, {{ stats.autoDisposed.toLocaleString() }} ({{ autoPct }}%) were auto-disposed by the
+      engine. Reviewer feedback (35 overrides) was fed back into the model, triggering {{ stats.rulesUpdated }} rule recalibrations. End-to-end loop
+      closure: <b style="color: var(--g-green)">4.2 days</b> average from feedback to deployment.
+    </div>
+    <div class="sn-kpis kpis">
+      @for (k of kpis; track k.l; let i = $index) {
+        <sn-stat class="sn-enter" [style.--i]="i + 3" [label]="k.l" [value]="k.v" [decimals]="k.d" [suffix]="k.s" [icon]="k.icon" [color]="k.c" [sub]="k.sub" />
+      }
+    </div>
+  }
+
+  <!-- ── Pattern library ──────────────────────────────────────────── -->
+  @case ('patterns') {
+    <div class="search-row">
+      <label class="search">
+        <mat-icon>search</mat-icon>
+        <input [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Search pattern library..." />
+        @if (query()) { <button class="sn-icon-btn" (click)="query.set('')" aria-label="Clear"><mat-icon>close</mat-icon></button> }
+      </label>
+      <span class="sn-chip sn-chip--outline">{{ patterns().length }} patterns</span>
+    </div>
+    <div class="grid" style="--min: 340px">
+      @for (p of patterns(); track p.id; let i = $index) {
+        <div class="sn-card sn-card--hover sn-enter" [style.--i]="i">
+          <div class="sn-row-between">
+            <div class="sn-row"><sn-module-chip [module]="p.module" [small]="true" /><span class="meta sn-mono">{{ p.id }}</span></div>
+            <span class="sn-chip sn-chip--sm sn-chip--outline"><mat-icon [style.color]="G.pink">radar</mat-icon>{{ p.detections }} detections</span>
+          </div>
+          <div class="rule-name">{{ p.name }}</div>
+          <p class="desc">{{ p.description }}</p>
+          <div class="example">
+            <span class="ml">Example</span>
+            <div class="sn-mono">{{ p.example }}</div>
+          </div>
+          <div class="meta sn-mono found"><mat-icon>event</mat-icon>Discovered: {{ p.discovered }}</div>
+        </div>
+      } @empty {
+        <sn-empty icon="search_off" title="No patterns match" [text]="'Nothing in the library matches “' + query() + '”.'" [color]="G.pink" />
+      }
+    </div>
+  }
+
+  <!-- ── Calibration history ──────────────────────────────────────── -->
+  @case ('calibrations') {
+    <div class="cal-charts">
+      <div class="sn-card sn-enter">
+        <div class="sn-card__head"><span class="sn-card__title">Accuracy · before → after</span></div>
+        <sn-chart [options]="calAccOpts" [height]="200" />
+      </div>
+      <div class="sn-card sn-enter" style="--i: 1">
+        <div class="sn-card__head"><span class="sn-card__title">False-positive rate · before → after</span></div>
+        <sn-chart [options]="calFpOpts" [height]="200" />
+      </div>
+    </div>
+    <div class="cal-list">
+      @for (c of calibrations; track c.rule; let i = $index) {
+        <div class="sn-card sn-enter cal-card" [style.--i]="i + 2">
+          <div class="sn-row-between">
+            <div class="rule-name" style="margin: 0">{{ c.rule }}</div>
+            <span class="sn-chip sn-chip--sm sn-chip--outline"><mat-icon>calendar_month</mat-icon>{{ c.date }}</span>
+          </div>
+          <div class="cal-grid">
+            <div>
+              <span class="ml">Threshold change</span>
+              <div class="chg">
+                <span class="from sn-mono">{{ c.from }}</span><mat-icon>arrow_forward</mat-icon><span class="to sn-mono">{{ c.to }}</span>
+              </div>
+            </div>
+            <div>
+              <span class="ml">Accuracy lift</span>
+              <div class="chg">
+                <span class="sn-mono before">{{ c.beforeAcc }}%</span><mat-icon>arrow_forward</mat-icon>
+                <span class="sn-mono after">{{ c.afterAcc }}%</span><span class="delta">+{{ diff(c.afterAcc, c.beforeAcc) }}</span>
+              </div>
+              <div class="ba">
+                <div class="sn-meter" style="--c: var(--sn-border-strong)"><i [style.--v]="c.beforeAcc + '%'"></i></div>
+                <div class="sn-meter" [style.--c]="G.green"><i [style.--v]="c.afterAcc + '%'"></i></div>
+              </div>
+            </div>
+            <div>
+              <span class="ml">False-positive reduction</span>
+              <div class="chg">
+                <span class="sn-mono before" style="color: var(--g-red)">{{ c.beforeFP }}%</span><mat-icon>arrow_forward</mat-icon>
+                <span class="sn-mono after">{{ c.afterFP }}%</span><span class="delta">-{{ diff(c.beforeFP, c.afterFP) }}</span>
+              </div>
+              <div class="ba">
+                <div class="sn-meter" [style.--c]="G.red"><i [style.--v]="c.beforeFP * 6 + '%'"></i></div>
+                <div class="sn-meter" [style.--c]="G.green"><i [style.--v]="c.afterFP * 6 + '%'"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="rationale">
+            <span class="ml">Why it changed</span>
+            <div>{{ c.reason }}</div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ── Auto-dispose queue ───────────────────────────────────────── -->
+  @case ('approvals') {
+    <div class="sn-row-between queue-head">
+      <div class="queue-title">Pending Reviewer Approval ({{ pendingCount() }})</div>
+      <button class="sn-btn sn-btn--filled" [disabled]="!pendingCount()" (click)="approveAll()"><mat-icon>done_all</mat-icon>Approve All</button>
+    </div>
+    <div class="queue">
+      @for (a of approvals; track a.id; let i = $index) {
+        @let d = decisions()[a.id];
+        <div class="sn-card sn-card--tight sn-card--accent q-row sn-enter" [style.--i]="i" [class.done]="!!d" [style.--accent]="moduleColor(a.module)">
+          <div class="q-main">
+            <div class="sn-row">
+              <span class="q-id sn-mono">{{ a.id }}</span>
+              <sn-module-chip [module]="a.module" [small]="true" />
+              <span class="sn-chip sn-chip--sm" [style.--c]="G.blue" [matTooltip]="'Engine confidence'">{{ a.confidence }}%</span>
+              <span class="meta sn-mono">{{ a.entity }}</span>
+            </div>
+            <div class="q-vendor">{{ a.vendor }}</div>
+            <div class="q-reason">{{ a.reason }}</div>
+          </div>
+          <sn-risk-gauge [score]="a.score" [size]="44" />
+          <div class="q-actions">
+            @if (d) {
+              <span class="sn-chip" [style.--c]="d === 'approved' ? G.green : G.amber">
+                <mat-icon>{{ d === 'approved' ? 'check_circle' : 'undo' }}</mat-icon>{{ d === 'approved' ? 'Approved' : 'Overridden' }}
+              </span>
+              <button class="sn-btn sn-btn--text sn-btn--sm" (click)="undo(a.id)">Undo</button>
+            } @else {
+              <button class="sn-btn sn-btn--filled sn-btn--sm" (click)="decide(a.id, 'approved')"><mat-icon>check</mat-icon>OK</button>
+              <button class="sn-btn sn-btn--sm" (click)="decide(a.id, 'overridden')"><mat-icon>edit_note</mat-icon>Override</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+}
+
+<!-- ── Rule detail popup ───────────────────────────────────────────── -->
+@if (rule(); as r) {
+  @let c = statusColor(r.status);
+  @let act = statusAction(r.status);
+  <sn-modal [open]="true" (close)="selRule.set(null)" icon="rule" [color]="c" [title]="r.name" [subtitle]="r.id + ' · last calibrated ' + r.calibrated" [width]="980">
+    <div modal-badges>
+      <sn-module-chip [module]="r.module" [small]="true" />
+      <span class="sn-chip sn-chip--sm" [style.--c]="c">{{ statusLabel(r.status) }}</span>
+    </div>
+
+    <div class="pm-stats">
+      <div class="pm-stat"><span class="pm-l">Accuracy</span><span class="pm-v" [style.color]="c">{{ r.accuracy }}%</span><span class="pm-s">of flags confirmed by reviewers</span></div>
+      <div class="pm-stat"><span class="pm-l">False-positive rate</span><span class="pm-v" [style.color]="fpColor(r.fpRate)">{{ r.fpRate }}%</span><span class="pm-s">flags that turned out clean</span></div>
+      <div class="pm-stat"><span class="pm-l">Detections</span><span class="pm-v">{{ r.detections.toLocaleString() }}</span><span class="pm-s">cases this rule has flagged</span></div>
+      <div class="pm-stat"><span class="pm-l">Change over 9 periods</span><span class="pm-v">{{ r.trend[r.trend.length - 1] - r.trend[0] >= 0 ? '+' : '' }}{{ (r.trend[r.trend.length - 1] - r.trend[0]).toFixed(1) }}</span><span class="pm-s">accuracy points</span></div>
+    </div>
+
+    <div class="pm-grid">
+      <div class="sn-card pm-card">
+        <div class="sn-card__head"><span class="sn-card__title">Accuracy trend</span><span class="sn-faint sn-xs">9 periods · oldest → now</span></div>
+        <sn-chart [options]="ruleTrend()" [height]="220" />
+      </div>
+      <div class="sn-card pm-card">
+        <div class="sn-card__head"><span class="sn-card__title">Last threshold change</span></div>
+        @if (ruleCal(); as cal) {
+          <div class="pm-chg"><span class="from sn-mono">{{ cal.from }}</span><mat-icon>arrow_forward</mat-icon><span class="to sn-mono">{{ cal.to }}</span></div>
+          <dl class="pm-dl">
+            <dt>When</dt><dd>{{ cal.date }}</dd>
+            <dt>Why</dt><dd>{{ cal.reason }}</dd>
+            <dt>Accuracy</dt><dd>{{ cal.beforeAcc }}% → <b>{{ cal.afterAcc }}%</b></dd>
+            <dt>False pos.</dt><dd>{{ cal.beforeFP }}% → <b>{{ cal.afterFP }}%</b></dd>
+          </dl>
+        } @else {
+          <p class="pm-p pm-p--muted">No threshold change on record for this rule. Last calibrated {{ r.calibrated }}.</p>
+        }
+      </div>
+    </div>
+
+    <div class="sn-card pm-card pm-action" [style.--c]="c">
+      <span class="pm-action-ic"><mat-icon class="fill">{{ act.icon }}</mat-icon></span>
+      <div>
+        <div class="sn-label">Recommended action</div>
+        <div class="pm-action-t">{{ act.t }}</div>
+        <p class="pm-action-p">{{ act.d }}</p>
+      </div>
+    </div>
+
+    <div modal-footer>
+      <button class="sn-btn" (click)="selRule.set(null)">Close</button>
+      <button class="sn-btn" [disabled]="selIdx() <= 0" (click)="stepRule(-1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+      <button class="sn-btn" [disabled]="selIdx() >= rules().length - 1" (click)="stepRule(1)">Next<mat-icon>chevron_right</mat-icon></button>
+    </div>
+  </sn-modal>
+}

@@ -1,0 +1,38 @@
+:host { display: block; }
+.wrap { container-type: inline-size; display: flex; flex-direction: column; gap: 12px; }
+
+.main { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@container (min-width: 1100px) { .main { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+
+// table
+.list { container-type: inline-size; }
+.sn-tabs { margin-bottom: 8px; }
+.sn-table th { padding: 8px; white-space: nowrap; }
+.sn-table td { padding: 9px 8px; font-size: 12px; }
+.sn-table tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--sn-primary); }
+.name { font-weight: 600; }
+.module { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sn-table td.score { font-size: 14px; }
+.sn-table td.why { font-size: 11.5px; color: var(--sn-text-2); line-height: 1.4; }
+.why-sub { display: none; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--sn-text-2); line-height: 1.4; }
+@container (max-width: 760px) {
+  .why { display: none; }
+  .why-sub { display: block; }
+}
+@container (max-width: 560px) {
+  .sn-table th, .sn-table td { padding-inline: 5px; }
+}
+
+// timeline
+.timeline .sn-card__title { overflow-wrap: anywhere; }
+.who { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 14px; }
+.big { font-size: 24px; line-height: 1; }
+.meta { font-size: 11.5px; color: var(--sn-text-2); }
+.events { list-style: none; margin: 0 0 0 6px; padding: 0 0 0 20px; border-left: 2px solid var(--sn-border);
+  li { position: relative; margin-bottom: 14px; }
+  li::before { content: ''; position: absolute; left: -27px; top: 3px; width: 8px; height: 8px; border-radius: 50%;
+    border: 2px solid var(--c); background: var(--sn-surface); }
+  li.hot::before { background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent); } }
+.when { display: flex; align-items: center; gap: 8px; .sn-mono { font-size: 10.5px; color: var(--sn-text-3); } }
+.what { margin-top: 2px; font-size: 12.5px; font-weight: 600; }
+.from { font-size: 11.5px; color: var(--sn-text-2); overflow-wrap: anywhere; }

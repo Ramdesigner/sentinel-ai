@@ -1,0 +1,5 @@
+.main { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1150px) { .main { grid-template-columns: 1fr; } }
+
+.pro { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 12.5px; color: var(--sn-text); border-top: 1px solid var(--sn-border); }
+.pro .mat-icon { color: var(--g-red); font-size: 16px; width: 16px; height: 16px; flex: none; }

@@ -1,0 +1,119 @@
+<div class="sn-page">
+  <sn-page-header
+    icon="document_scanner"
+    title="Document Forensics"
+    subtitle="Forged, duplicated and tampered documents"
+    color="#f2711c"
+  >
+    <span class="sn-chip engine" [style.--c]="G.green"><span class="sn-dot sn-dot--pulse" [style.--c]="G.green"></span>FORENSICS ENGINE · ACTIVE</span>
+  </sn-page-header>
+
+  <div class="kpis">
+    @for (k of kpis; track k.l; let i = $index) {
+      <sn-stat class="sn-enter" [style.--i]="i" [label]="k.l" [value]="k.v" [icon]="k.icon" [color]="k.c" />
+    }
+  </div>
+
+  <div class="main">
+    <!-- Findings: the work queue -->
+    <section class="sn-card feed sn-enter" style="--i: 4">
+      <header class="feed__head">
+        <span class="sn-card__title"><mat-icon class="sm ic">rss_feed</mat-icon>Forensic findings</span>
+        <span class="live"><span class="sn-dot sn-dot--pulse"></span>STREAMING</span>
+      </header>
+      <div class="feed__list">
+        @for (d of feed(); track d.id; let fi = $index) {
+          <div class="finding sn-enter-right" (click)="openFinding(fi)" (keydown.enter)="openFinding(fi)" tabindex="0" role="button">
+            <span class="sn-avatar-icon sm" [style.--c]="type(d.type).c"><mat-icon>{{ type(d.type).icon }}</mat-icon></span>
+            <div class="finding__body">
+              <div class="sn-row-between">
+                <div class="sn-row wrap">
+                  <span class="sn-chip sn-chip--sm type" [style.--c]="type(d.type).c">{{ d.type.replace('_', ' ') }}</span>
+                  <sn-severity [level]="d.severity" [small]="true" />
+                  <sn-module-chip [module]="d.module" [small]="true" />
+                </div>
+                <span class="sn-mono sn-xs sn-faint nowrap">{{ d.time }}</span>
+              </div>
+              <div class="finding__doc">{{ d.doc }}</div>
+              <div class="finding__txt sn-clamp-2">{{ d.finding }}</div>
+            </div>
+          </div>
+        }
+        @if (streaming()) {
+          <div class="incoming sn-shimmer"><mat-icon class="sm sn-spin">progress_activity</mat-icon>Receiving findings…</div>
+        }
+      </div>
+    </section>
+
+    <!-- GenAI forgeries: compact list, deep-scan cycles through them -->
+    <section class="sn-card genai sn-enter" style="--i: 5">
+      <header class="feed__head">
+        <span class="sn-card__title"><mat-icon class="sm ic fill">auto_awesome</mat-icon>AI-generated documents</span>
+      </header>
+      @for (d of genai; track d.id; let i = $index) {
+        <div class="gf" [class.gf--active]="scanning() === i" [style.--c]="probColor(d.prob)"
+          (click)="openGenai(i)" (keydown.enter)="openGenai(i)" tabindex="0" role="button" [attr.aria-label]="'Open details for ' + d.doc">
+          <div class="gf__body">
+            <div class="gf__doc sn-ellipsis">{{ d.doc }}</div>
+            <div class="sn-row gf__meta">
+              <sn-module-chip [module]="d.module" [small]="true" />
+              @if (scanning() === i) { <span class="deep"><mat-icon class="sn-spin">progress_activity</mat-icon>deep-scan</span> }
+            </div>
+          </div>
+          <div class="gf__prob">
+            <span class="sn-num">{{ d.prob }}%</span>
+            <span class="sn-chip sn-chip--sm" [style.--c]="probColor(d.prob)">{{ d.verdict }}</span>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+
+  <!-- ───────────── Document detail popup ───────────── -->
+  @if (detail(); as d) {
+    <sn-modal [open]="true" (close)="selRef.set(null)" [icon]="d.kind === 'genai' ? 'auto_awesome' : type(d.chip.replace(' ', '_')).icon" [color]="d.chipColor"
+      [title]="d.doc" [subtitle]="d.id + ' · ' + d.docType + ' · ' + d.entityName + (d.time ? ' · ' + d.time : '')" [width]="940">
+      <div modal-badges>
+        <span class="sn-chip sn-chip--sm" [style.--c]="d.chipColor">{{ d.chip }}</span>
+        @if (d.severity) { <sn-severity [level]="d.severity" [small]="true" /> }
+        <sn-module-chip [module]="d.module" [small]="true" />
+      </div>
+
+      <div class="pm-stats">
+        <div class="pm-stat"><span class="pm-l">Document type</span><span class="pm-t">{{ d.docType }}</span><span class="pm-s">as submitted</span></div>
+        <div class="pm-stat"><span class="pm-l">Module</span><span class="pm-t">{{ moduleName(d.module) }}</span><span class="pm-s">business process</span></div>
+        <div class="pm-stat"><span class="pm-l">Entity</span><span class="pm-t">{{ d.entityName }}</span><span class="pm-s sn-mono">{{ d.entity }}</span></div>
+      </div>
+
+      <div class="pm-grid">
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">{{ d.probLabel }}</span></div>
+          @if (detailGauge(); as g) { <sn-chart [options]="g" [height]="150" /> }
+          <p class="pm-note">{{ d.probNote }}</p>
+        </div>
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">Evidence</span><span class="sn-chip sn-chip--sm sn-chip--outline">{{ d.evidence.length }}</span></div>
+          <ul class="pm-signals">
+            @for (t of d.evidence; track $index) { <li><span class="sn-dot" [style.--c]="d.chipColor"></span>{{ t }}</li> }
+          </ul>
+          <div class="pm-method"><span class="sn-label">Found by</span>{{ d.method }}</div>
+        </div>
+      </div>
+
+      <div class="sn-card pm-card pm-action" [style.--c]="d.action.c">
+        <span class="pm-action-ic"><mat-icon class="fill">{{ d.action.icon }}</mat-icon></span>
+        <div>
+          <div class="sn-label">Recommended action</div>
+          <div class="pm-action-t">{{ d.action.t }}</div>
+          <p class="pm-action-p">{{ d.action.p }}</p>
+        </div>
+      </div>
+
+      <div modal-footer>
+        <button class="sn-btn" (click)="selRef.set(null)">Close</button>
+        <button class="sn-btn" [disabled]="(selRef()?.i ?? 0) <= 0" (click)="step(-1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+        <button class="sn-btn" [disabled]="(selRef()?.i ?? 0) >= selCount() - 1" (click)="step(1)">Next<mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </sn-modal>
+  }
+</div>

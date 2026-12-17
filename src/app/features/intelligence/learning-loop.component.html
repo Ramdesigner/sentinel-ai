@@ -1,0 +1,131 @@
+<sn-page-header
+  icon="psychology"
+  color="#af52de"
+  title="Intelligence"
+  subtitle="How the rules learn, and what awaits your sign-off"
+>
+  <span class="prec-chip"><mat-icon class="fill">trending_up</mat-icon>Precision <b class="sn-mono">96.4%</b> · ↑ every week</span>
+  <button class="sn-btn engine-btn" (click)="engine.emit()">
+    <mat-icon>monitoring</mat-icon>Engine metrics · 400 rules<mat-icon>arrow_forward</mat-icon>
+  </button>
+</sn-page-header>
+
+<!-- The Learning Loop -->
+<div class="sn-card loop-card sn-enter">
+  <div class="card-head">
+    <span class="sn-card__title">The learning loop</span>
+  </div>
+  <div class="loop" [style.--n]="stages.length">
+    @for (s of stages; track s.name; let i = $index; let last = $last) {
+      <div class="stage sn-enter" [style.--i]="i" [style.--c]="s.color" [class.on]="active() === i">
+        <span class="stage-icon"><mat-icon class="fill">{{ s.icon }}</mat-icon></span>
+        @if (!last) {
+          <span class="arrow" [class.on]="active() === i" aria-hidden="true"><i></i></span>
+        }
+        <div class="stage-name" [class.sn-mono]="!!s.role">{{ s.label }}</div>
+        @if (s.role) { <div class="stage-role">{{ s.role }}</div> }
+        <div class="stage-sub">{{ s.sub }}</div>
+      </div>
+    }
+    <div class="return" aria-hidden="true"><span class="return-l"><mat-icon>replay</mat-icon>back to Detect with policy v+1</span></div>
+  </div>
+</div>
+
+<!-- Live rules ⇄ owning agents -->
+<div class="sn-card flush sn-enter" style="--i: 3">
+  <div class="card-head sn-row-between">
+    <span class="sn-card__title">Live rules ⇄ owning agents</span>
+    <span class="head-note">recently tuned</span>
+  </div>
+  <div class="rules">
+    @for (r of rules; track r.id; let i = $index) {
+      <div class="rule-row sn-enter" [style.--i]="i + 3" [style.--c]="r.oc" (click)="selRule.set(i)" (keydown.enter)="selRule.set(i)" tabindex="0" role="button">
+        <span class="rule-id sn-mono">{{ r.id }}</span>
+        <div class="rule-main">
+          <div class="rule-name">{{ r.name }}</div>
+        </div>
+        <div class="rule-owner">
+          <span class="owner sn-mono"><span class="sn-dot" [style.--c]="r.oc"></span>{{ r.owner }}</span>
+          <div class="tuner">tuned by {{ r.tuner }}</div>
+        </div>
+        <div class="rule-prec">
+          <div class="sn-meter" [style.--c]="G.green"><i [style.--v]="r.prec + '%'"></i></div>
+          <span class="prec-val sn-mono">{{ r.prec }}% <span class="dp">({{ r.dp > 0 ? '+' : '' }}{{ r.dp }} q/q)</span></span>
+        </div>
+        <span class="sn-chip sn-chip--sm status" [style.--c]="G.green"><span class="sn-dot sn-dot--pulse"></span>Live · {{ version(r.st) }}</span>
+        <mat-icon class="chev">chevron_right</mat-icon>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Proposed by SHODH -->
+<div class="sn-card flush sn-enter" style="--i: 4">
+  <div class="card-head sn-row-between">
+    <span class="sn-card__title">Awaiting your ratification</span>
+  </div>
+  <div class="proposals">
+    @for (p of proposals; track p.id) {
+      <div class="proposal" [class.done]="ratified()[p.id]">
+        <div class="sn-row-between">
+          <span class="prop-id sn-mono"><mat-icon class="fill">lightbulb</mat-icon>{{ p.id }} · draft</span>
+          <span class="head-note">authored by {{ p.by }}</span>
+        </div>
+        <div class="prop-name">{{ p.name }}</div>
+        <div class="prop-ev">{{ p.ev }}</div>
+        @if (ratified()[p.id]) {
+          <div class="ratified sn-enter-scale">
+            <mat-icon class="fill">verified</mat-icon>Ratified — NIYAM will ship as policy v7.3.2 tonight · SMRITI logged your sign-off
+          </div>
+        } @else {
+          <div class="prop-actions">
+            <button class="sn-btn sn-btn--filled sn-btn--sm" (click)="ratify(p.id)">
+              <mat-icon>check</mat-icon>Ratify → NIYAM ships
+            </button>
+            <button class="sn-btn sn-btn--sm" [disabled]="evidence()[p.id]" (click)="requestEvidence(p.id)">
+              <mat-icon>{{ evidence()[p.id] ? 'hourglass_top' : 'manage_search' }}</mat-icon>Request more evidence
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ── Live rule popup ─────────────────────────────────────────────── -->
+@if (rule(); as r) {
+  <sn-modal [open]="true" (close)="selRule.set(-1)" icon="rule" [color]="r.oc" [title]="r.name" [subtitle]="r.id + ' · owned by ' + r.owner + ' · tuned by ' + r.tuner" [width]="960">
+    <div modal-badges>
+      <span class="sn-chip sn-chip--sm" [style.--c]="G.green"><span class="sn-dot sn-dot--pulse"></span>Live · {{ version(r.st) }}</span>
+      <span class="sn-chip sn-chip--sm" [style.--c]="r.oc">{{ r.owner }}</span>
+    </div>
+
+    <div class="pm-stats">
+      <div class="pm-stat"><span class="pm-l">Precision now</span><span class="pm-v" [style.color]="G.green">{{ r.prec }}%</span><span class="pm-s">of its flags were real issues</span></div>
+      <div class="pm-stat"><span class="pm-l">Change vs last quarter</span><span class="pm-v">{{ r.dp > 0 ? '+' : '' }}{{ r.dp }}</span><span class="pm-s">percentage points</span></div>
+      <div class="pm-stat"><span class="pm-l">Version</span><span class="pm-v">{{ version(r.st) }}</span><span class="pm-s">running live in production</span></div>
+      <div class="pm-stat"><span class="pm-l">Owner</span><span class="pm-v pm-v--sm sn-mono">{{ r.owner }}</span><span class="pm-s">tuned nightly by {{ r.tuner }}</span></div>
+    </div>
+
+    <div class="pm-grid">
+      <div class="sn-card pm-card">
+        <div class="sn-card__head"><span class="sn-card__title">Precision trend</span><span class="sn-faint sn-xs">last quarter → this quarter</span></div>
+        <sn-chart [options]="ruleTrendOpts()" [height]="200" />
+      </div>
+      <div class="sn-card pm-card">
+        <div class="sn-card__head"><span class="sn-card__title">How this rule learned</span></div>
+        <ul class="pm-steps">
+          <li><span class="pm-step-ic" [style.--c]="r.oc"><mat-icon class="fill">person_pin</mat-icon></span><div><b>Owned by {{ r.owner }}</b><span>the agent that authors and interprets it</span></div></li>
+          <li><span class="pm-step-ic" [style.--c]="G.blueLight"><mat-icon class="fill">model_training</mat-icon></span><div><b>Tuned by {{ r.tuner }}</b><span>challenger retrained nightly on fresh verdicts</span></div></li>
+          <li><span class="pm-step-ic" [style.--c]="G.green"><mat-icon class="fill">tune</mat-icon></span><div><b>What changed</b><span>{{ r.note }}</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div modal-footer>
+      <button class="sn-btn" (click)="selRule.set(-1)">Close</button>
+      <button class="sn-btn" [disabled]="selRule() <= 0" (click)="selRule.set(selRule() - 1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+      <button class="sn-btn" [disabled]="selRule() >= rules.length - 1" (click)="selRule.set(selRule() + 1)">Next<mat-icon>chevron_right</mat-icon></button>
+    </div>
+  </sn-modal>
+}

@@ -1,0 +1,53 @@
+<div class="sn-page">
+  <sn-page-header icon="forum" color="#f2711c" title="Chatbot"
+    subtitle="Ask about a case. Every answer cites its sources." />
+
+  <div class="wrap">
+    <div class="main">
+      <section class="sn-card chat">
+        <header class="chat-head">
+          <h3 class="sn-card__title">Ask Sentinel</h3>
+          <span class="scope sn-mono">authorised cases · PII masked</span>
+        </header>
+
+        <div class="log" #log aria-live="polite">
+          @for (m of messages(); track $index) {
+            <div class="msg" [class.user]="m.from === 'user'">
+              @for (p of m.parts; track $index) {@if (p.ref) {<button class="ref sn-mono" [class.on]="selected() === p.text" (click)="pick(p.text)">{{ p.text }}</button>} @else {<span>{{ p.text }}</span>}}
+              @if (m.from === 'sentinel' && m.sources.length === 0 && $index > 0) {
+                <div class="guard">⚠ No source → no answer (guardrail)</div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="suggest">
+          @for (q of suggestions; track q; let i = $index) {
+            <button class="sn-btn sn-btn--sm" (click)="ask(i)">{{ q }}</button>
+          }
+        </div>
+
+        <div class="compose">
+          <input type="text" [value]="draft()" (input)="type($event)" (keydown.enter)="send()"
+            placeholder="Ask a question… e.g. Why is E-2207 flagged?" aria-label="Ask a question" />
+          <button class="sn-btn sn-btn--filled" (click)="send()">Ask</button>
+        </div>
+      </section>
+
+      <section class="sn-card sources">
+        <h3 class="sn-card__title">Sources</h3>
+        <div class="list" #panel>
+          @for (s of cited(); track s.code) {
+            <button class="source" [class.on]="selected() === s.code" [attr.data-code]="s.code" (click)="pick(s.code)">
+              <span class="code sn-mono" [class.purview]="s.code.startsWith('PUR')">{{ s.code }}</span>
+              <span class="title">{{ s.title }}</span>
+              <span class="detail">{{ s.detail }}</span>
+            </button>
+          } @empty {
+            <p class="none">Ask a question — its sources appear here.</p>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,123 @@
+<div class="sn-page">
+  <sn-page-header icon="domain" color="#e88a00" title="Entity Risk Heatmap" subtitle="Where risk sits across the group">
+    <div class="sn-tabs">
+      <button class="sn-tab" [class.active]="sort() === 'default'" (click)="sort.set('default')"><mat-icon>grid_view</mat-icon>Group order</button>
+      <button class="sn-tab" [class.active]="sort() === 'risk'" (click)="sort.set('risk')"><mat-icon>local_fire_department</mat-icon>Riskiest first</button>
+      <button class="sn-tab" [class.active]="sort() === 'alerts'" (click)="sort.set('alerts')"><mat-icon>notifications</mat-icon>Most alerts</button>
+    </div>
+  </sn-page-header>
+
+  <div class="sn-kpis">
+    <sn-stat class="sn-enter" style="--i: 0" label="Group average risk" [value]="totals().risk" [decimals]="1" icon="speed" [color]="G.amber" [colorValue]="true" />
+    <sn-stat class="sn-enter" style="--i: 1" label="Open alerts" [value]="totals().alerts" icon="notifications_active" [color]="G.orange" />
+    <sn-stat class="sn-enter" style="--i: 2" label="Critical" [value]="totals().critical" icon="priority_high" [color]="G.red" [colorValue]="true"
+      [sub]="((totals().critical / totals().alerts) * 100).toFixed(1) + '% of all alerts'" />
+    <sn-stat class="sn-enter" style="--i: 3" label="Auto-disposed" [value]="totals().auto" icon="auto_mode" [color]="G.green" [colorValue]="true"
+      [sub]="((totals().auto / totals().alerts) * 100).toFixed(1) + '% of all alerts'" />
+  </div>
+
+  <sn-section-title icon="grid_on" title="Entities" color="var(--sn-text-2)" [count]="entities.length" />
+  <div class="heat-grid">
+    @for (e of rows(); track e.id) {
+      <div
+        class="tile sn-enter-scale"
+        [style.--i]="$index"
+        [style.--c]="e.band.c"
+        (click)="open(e.id)"
+        (keydown.enter)="open(e.id)"
+        tabindex="0"
+        role="button"
+        [attr.aria-label]="'Open details for ' + e.name"
+      >
+        <div class="tile-top">
+          <div class="tile-id-wrap">
+            <div class="tile-id sn-mono">{{ e.id }}</div>
+            <div class="tile-name" [title]="e.name">{{ e.name }}</div>
+          </div>
+          <span class="sn-chip sn-chip--sm band-chip" [style.--c]="e.band.c"><mat-icon class="fill">{{ e.band.icon }}</mat-icon>{{ e.band.label }}</span>
+        </div>
+        <div class="tile-score">
+          <span class="tile-risk sn-num"><sn-count [value]="e.risk" /></span>
+          <div class="sn-meter tile-meter" [style.--c]="e.band.c"><i [style.--v.%]="e.risk"></i></div>
+        </div>
+        <div class="tile-stats">
+          <div><span class="sv sn-num"><sn-count [value]="e.alerts" /></span><span class="sl">Total</span></div>
+          <div><span class="sv sn-num" style="color: var(--g-red)"><sn-count [value]="e.critical" /></span><span class="sl">Critical</span></div>
+          <div><span class="sv sn-num" style="color: var(--g-green)"><sn-count [value]="e.auto" /></span><span class="sl">Auto</span></div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- ───────────── Entity detail popup ───────────── -->
+  @if (sel(); as e) {
+    <sn-modal [open]="true" (close)="selId.set(null)" icon="domain" [color]="e.band.c" [title]="e.name"
+      [subtitle]="e.id + ' · #' + selRank() + ' of ' + entities.length + ' by risk'" [width]="980">
+      <div modal-badges>
+        <span class="sn-chip sn-chip--sm" [style.--c]="e.band.c"><mat-icon class="fill">{{ e.band.icon }}</mat-icon>{{ e.band.label }} risk</span>
+      </div>
+
+      <div class="pm-stats">
+        <div class="pm-stat"><span class="pm-l">Risk score</span><span class="pm-v" [style.color]="e.band.c">{{ e.risk }}</span><span class="pm-s">out of 100 · group average {{ totals().risk.toFixed(1) }}</span></div>
+        <div class="pm-stat"><span class="pm-l">Total alerts</span><span class="pm-v">{{ e.alerts }}</span><span class="pm-s">open at this entity</span></div>
+        <div class="pm-stat"><span class="pm-l">Critical</span><span class="pm-v" style="color: var(--g-red)">{{ e.critical }}</span><span class="pm-s">{{ ((e.critical / e.alerts) * 100).toFixed(0) }}% of its alerts</span></div>
+        <div class="pm-stat"><span class="pm-l">Auto-disposed</span><span class="pm-v" style="color: var(--g-green)">{{ e.auto }}</span><span class="pm-s">{{ ((e.auto / e.alerts) * 100).toFixed(0) }}% handled without a human</span></div>
+      </div>
+
+      <div class="pm-grid pm-grid--2">
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">Alert composition</span><span class="sn-faint sn-xs">What its {{ e.alerts }} alerts are</span></div>
+          <div class="comp">
+            @if (selDonut(); as d) { <div class="comp-chart"><sn-chart [options]="d" [height]="170" /></div> }
+            <div class="comp-list">
+              @for (c of selComposition(); track c.label) {
+                <div class="comp-row">
+                  <span class="sn-dot" [style.--c]="c.color"></span>
+                  <span class="comp-l">{{ c.label }}</span>
+                  <span class="comp-v sn-num">{{ c.value }}</span>
+                  <span class="comp-p sn-muted">{{ c.pct }}%</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">Signals vs the rest of the group</span><span class="sn-faint sn-xs">Shading = relative to the highest entity</span></div>
+          <div class="mx-row">
+            @for (c of matrixCols; track c.key) {
+              <div class="mx-item">
+                <span class="mx-l">{{ c.label }}</span>
+                <div class="sn-meter mx-meter" [style.--c]="c.color"><i [style.--v.%]="heat(c, e) / 72 * 100"></i></div>
+                <span class="mx-v sn-num">{{ c.fmt(e) }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (selAlerts().length) {
+        <div class="sn-card pm-card pm-alerts">
+          <div class="sn-card__head"><span class="sn-card__title">Top alerts at {{ e.id }}</span><span class="sn-chip sn-chip--sm sn-chip--outline">{{ selAlerts().length }}</span></div>
+          @for (a of selAlerts(); track a.id) {
+            <div class="al-row">
+              <span class="al-score sn-num" [style.color]="alertColor(a.riskScore)">{{ a.riskScore }}</span>
+              <div class="al-main">
+                <div class="al-t">{{ a.subject }}</div>
+                <div class="al-s"><span class="sn-mono">{{ a.id }}</span> · {{ a.subjectType }}@if (a.flags?.length) { · {{ a.flags[0].rule }} }</div>
+              </div>
+              <sn-module-chip [module]="a.module" [small]="true" />
+              @if (a.monetaryImpact) { <span class="al-amt sn-num">{{ a.monetaryImpact }}</span> }
+            </div>
+          }
+        </div>
+      }
+
+      <div modal-footer>
+        <button class="sn-btn" (click)="selId.set(null)">Close</button>
+        <button class="sn-btn" [disabled]="selIndex() <= 0" (click)="step(-1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+        <button class="sn-btn" [disabled]="selIndex() >= rows().length - 1" (click)="step(1)">Next<mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </sn-modal>
+  }
+</div>

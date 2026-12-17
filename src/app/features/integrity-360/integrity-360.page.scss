@@ -1,0 +1,164 @@
+:host { display: block; }
+
+// All breakpoints are container queries: they follow the content width, not the window.
+.i360 { container: i360 / inline-size; min-width: 0; }
+
+.hint { font-size: 11.5px; color: var(--sn-text-3); }
+
+// Reset for the clickable <button> tiles and rows
+.tile, .top-case {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: var(--sn-text);
+  cursor: pointer;
+}
+
+// ── KPI tiles ──
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@container i360 (max-width: 1139px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+// ── Risk by module ──
+.section-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 28px;
+  margin-bottom: 8px;
+  h2 { font: 600 13.5px/1.3 var(--sn-font-display); letter-spacing: -0.01em; }
+}
+.mods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@container i360 (max-width: 1039px) { .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container i360 (max-width: 520px) { .mods { grid-template-columns: minmax(0, 1fr); } }
+
+.mod {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 12px 16px;
+  &.on { border-color: var(--sn-accent); box-shadow: 0 0 0 2px var(--sn-accent); }
+}
+.mod-filter { cursor: pointer; border-radius: var(--sn-r-sm); }
+.mod-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; min-width: 0; }
+.mod-name { flex: 1; min-width: 0; font: 600 13px/1.3 var(--sn-font-display); }
+.mod-rules { flex: none; font-size: 10.5px; color: var(--sn-text-3); }
+.mod-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 0;
+  > div { display: flex; flex-direction: column; min-width: 0; }
+  b { font-size: 20px; line-height: 1.2; }
+  span { font-size: 11px; line-height: 1.3; color: var(--sn-text-2); }
+}
+.top-case {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  width: 100%;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--sn-border);
+  background: none;
+  &:hover .tc-subject { text-decoration: underline; }
+}
+.tc-label { font-size: 11px; font-weight: 500; color: var(--sn-primary); }
+.tc-row { display: flex; gap: 7px; align-items: baseline; min-width: 0; }
+.tc-subject { min-width: 0; font-size: 12px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+
+// ── Heatmap + register ──
+.middle {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 2.1fr);
+  gap: 12px;
+}
+.heat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+.tile {
+  --c: var(--g-green);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--c) 6%, var(--sn-surface));
+  transition: border-color 0.2s, background 0.2s;
+  &:hover { border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+  &.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 13%, var(--sn-surface)); }
+}
+.tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tile-id { font-size: 10.5px; font-weight: 600; color: var(--sn-text-2); }
+.tile-risk { font-size: 17px; line-height: 1.1; color: var(--c); }
+.tile-name { font-size: 11.5px; font-weight: 500; line-height: 1.3; }
+.tile-meter {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sn-surface-3);
+  overflow: hidden;
+  i { display: block; height: 100%; background: var(--c); }
+}
+.tile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 7px;
+  font-size: 10.5px;
+  color: var(--sn-text-2);
+  > span { white-space: nowrap; }
+  .crit { color: var(--g-red); }
+  .emp { display: inline-flex; align-items: center; gap: 1px; color: var(--g-amber); }
+  .emp mat-icon { font-size: 12px; width: 12px; height: 12px; }
+}
+
+.reg-card { container: reg / inline-size; display: flex; flex-direction: column; }
+.reg-head {
+  flex-wrap: wrap;
+  .sn-card__title { flex: 1 1 auto; }
+}
+.type-tabs { align-self: flex-start; max-width: 100%; margin-bottom: 8px; }
+// Side by side, the register fills the heatmap's height and scrolls inside it.
+.reg-scroll { position: relative; flex: 1; min-height: 340px; }
+.reg-inner { position: absolute; inset: 0; overflow: auto; }
+
+.reg {
+  th, td { padding: 8px; }
+  th { white-space: nowrap; }
+  td { vertical-align: top; font-size: 12px; }
+}
+.score { font-weight: 600; font-size: 12.5px; }
+.party { font-weight: 600; }
+.party-meta { display: none; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--sn-text-2); }
+.why { color: var(--sn-text-2); }
+.nowrap { white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; }
+.tag .sn-dot { width: 6px; height: 6px; }
+.reg td.case-id { white-space: nowrap; font-size: 10.5px; color: var(--sn-primary); }
+.reg td.none { text-align: center; padding: 28px 8px; color: var(--sn-text-3); }
+.case-ref { display: block; font-size: 10.5px; color: var(--sn-primary); }
+
+// Narrow register: fold type / module / entity / case id under the party name.
+@container reg (max-width: 880px) {
+  .reg .wide { display: none; }
+  .party-meta { display: block; }
+}
+
+@container i360 (max-width: 1099px) {
+  .middle { grid-template-columns: minmax(0, 1fr); }
+  .heat { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .reg-scroll { flex: none; height: 380px; }
+}

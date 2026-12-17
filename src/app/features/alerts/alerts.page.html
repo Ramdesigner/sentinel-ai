@@ -1,0 +1,124 @@
+<div class="sn-page">
+  <sn-page-header
+    icon="notifications_active"
+    title="Proactive Alerts — Sentinel Never Sleeps"
+    subtitle="Review, acknowledge or escalate each alert"
+    color="#ff3b30"
+  >
+    <span class="sn-chip" [style.--c]="G.green"><span class="sn-dot sn-dot--pulse"></span>Monitoring 24×7</span>
+  </sn-page-header>
+
+  <div class="sn-kpis">
+    <sn-stat class="sn-enter" style="--i: 0" label="Open alerts" [value]="openCount()" icon="notifications_active" [color]="G.blue"
+      [sub]="alerts.length - openCount() + ' acked'" />
+    <sn-stat class="sn-enter" style="--i: 1" label="Critical" [value]="critical" icon="crisis_alert" [color]="G.red" sub="Immediate action" />
+    <sn-stat class="sn-enter" style="--i: 2" label="High" [value]="high" icon="warning" [color]="G.orange" sub="Review today" />
+    <sn-stat class="sn-enter" style="--i: 3" label="Discovered overnight" [value]="today" icon="bedtime" [color]="G.indigo"
+      sub="Since midnight" />
+  </div>
+
+  <section>
+      <div class="toolbar">
+        <div class="sn-tabs">
+          @for (s of sevs; track s.id) {
+            <button class="sn-tab" [class.active]="filter() === s.id" (click)="filter.set(s.id)">
+              @if (s.id !== 'all') { <span class="sn-dot" [style.--c]="sevColor(s.id)"></span> }
+              {{ s.l }} <span class="cnt">{{ count(s.id) }}</span>
+            </button>
+          }
+        </div>
+        <span class="sn-spacer"></span>
+        <button class="sn-btn sn-btn--sm sn-btn--text" (click)="ackAll()"><mat-icon>done_all</mat-icon>Acknowledge all</button>
+      </div>
+
+      @for (g of groups(); track g.day) {
+        <div class="day sn-enter"><mat-icon>{{ g.day === 'Today' ? 'today' : 'history' }}</mat-icon>{{ g.day }}<span class="day-n sn-mono">{{ g.items.length }}</span></div>
+        <ol class="timeline">
+          @for (a of g.items; track a.id; let i = $index) {
+            <li class="tl-item sn-enter-right" [style.--i]="i" [style.--c]="sevColor(a.severity)" [class.acked]="isAcked(a.id)">
+              <div class="tl-time sn-mono">{{ clock(a.time) }}</div>
+              <div class="tl-node" [matTooltip]="a.severity"><span class="sn-dot" [style.--c]="sevColor(a.severity)"></span></div>
+              <article class="sn-card alert" role="button" tabindex="0" (click)="open(a.id)" (keydown.enter)="open(a.id)">
+                <div class="a-main">
+                  <h3>{{ a.title }}</h3>
+                  <div class="chips">
+                    <span class="sn-chip sn-chip--sm sev" [style.--c]="sevColor(a.severity)"><mat-icon class="fill">{{ sevIcon(a.severity) }}</mat-icon>{{ a.severity }}</span>
+                    <sn-module-chip [module]="a.module" [small]="true" />
+                    <span class="sn-chip sn-chip--sm sn-chip--outline sn-mono"><mat-icon>domain</mat-icon>{{ a.entity }}</span>
+                  </div>
+                </div>
+                <div class="a-side">
+                  <button class="sn-icon-btn ack" [class.on]="isAcked(a.id)" (click)="toggleAck(a.id, $event)" (keydown.enter)="$event.stopPropagation()"
+                          [matTooltip]="isAcked(a.id) ? 'Undo acknowledge' : 'Acknowledge'" [attr.aria-label]="isAcked(a.id) ? 'Undo acknowledge' : 'Acknowledge'">
+                    <mat-icon [class.fill]="isAcked(a.id)">{{ isAcked(a.id) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                  </button>
+                  <mat-icon class="chev">chevron_right</mat-icon>
+                </div>
+              </article>
+            </li>
+          }
+        </ol>
+      } @empty {
+        <div class="sn-card"><sn-empty icon="notifications_off" title="No alerts at this severity" text="Sentinel will surface new anomalies here as they are discovered." /></div>
+      }
+  </section>
+  <!-- ───────────── Alert detail popup ───────────── -->
+  @if (sel(); as a) {
+    @let rec = recommendation(a);
+    <sn-modal [open]="true" (close)="selected.set(null)" [icon]="sevIcon(a.severity)" [color]="sevColor(a.severity)" [title]="a.title"
+      [subtitle]="a.id + ' · raised ' + a.time" [width]="880">
+      <div modal-badges>
+        <span class="sn-chip sn-chip--sm sev" [style.--c]="sevColor(a.severity)"><mat-icon class="fill">{{ sevIcon(a.severity) }}</mat-icon>{{ a.severity }}</span>
+        <sn-module-chip [module]="a.module" [small]="true" />
+        <span class="sn-chip sn-chip--sm sn-chip--outline sn-mono"><mat-icon>domain</mat-icon>{{ a.entity }}</span>
+        @if (isAcked(a.id)) { <span class="sn-chip sn-chip--sm" [style.--c]="G.green"><mat-icon>check</mat-icon>Acknowledged</span> }
+      </div>
+
+      <div class="pm-grid">
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">What Sentinel found</span><span class="sn-chip sn-chip--sm sn-chip--outline">{{ signals(a).length }}</span></div>
+          <ul class="pm-signals">
+            @for (sg of signals(a); track $index) { <li><span class="sn-dot" [style.--c]="sevColor(a.severity)"></span><span>{{ sg }}</span></li> }
+          </ul>
+          @if (related(a).length) {
+            <div class="rel-h">Other alerts on {{ a.entity }}</div>
+            <div class="rel">
+              @for (r of related(a); track r.id) {
+                <button class="rel-row" (click)="open(r.id)">
+                  <span class="sn-dot" [style.--c]="sevColor(r.severity)"></span>
+                  <span class="rel-t">{{ r.title }}</span>
+                  <span class="sn-mono sn-faint">{{ clock(r.time) }}</span>
+                  <mat-icon>chevron_right</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="sn-card pm-card pm-action" [style.--c]="rec ? sevColor(a.severity) : G.blue">
+          <span class="pm-action-ic"><mat-icon class="fill">{{ rec ? 'tips_and_updates' : 'troubleshoot' }}</mat-icon></span>
+          <div>
+            <div class="pm-action-l">Sentinel recommends</div>
+            @if (rec) {
+              <div class="pm-action-t">{{ rec.replace('Recommend ', '') }}</div>
+            } @else {
+              <div class="pm-action-t">Review in Triage</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div modal-footer>
+        <button class="sn-btn" [disabled]="selIdx() <= 0" (click)="step(-1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+        <button class="sn-btn" [disabled]="selIdx() < 0 || selIdx() >= visible().length - 1" (click)="step(1)">Next<mat-icon>chevron_right</mat-icon></button>
+        <span class="sn-spacer"></span>
+        <button class="sn-btn" (click)="openCases($event)"><mat-icon>work</mat-icon>Cases</button>
+        <button class="sn-btn" (click)="openTriage($event)"><mat-icon>troubleshoot</mat-icon>Investigate in Triage</button>
+        <button class="sn-btn" [class.sn-btn--filled]="!isAcked(a.id)" (click)="toggleAck(a.id, $event)">
+          <mat-icon>{{ isAcked(a.id) ? 'undo' : 'check_circle' }}</mat-icon>{{ isAcked(a.id) ? 'Undo acknowledge' : 'Acknowledge' }}
+        </button>
+      </div>
+    </sn-modal>
+  }
+</div>
+

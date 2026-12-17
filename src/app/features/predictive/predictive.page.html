@@ -1,0 +1,203 @@
+<div class="sn-page">
+  <sn-page-header
+    icon="query_stats"
+    title="Predictive Risk Engine"
+    subtitle="Who becomes high-risk in the next 90 days"
+    color="#af52de"
+  />
+
+  <!-- KPI strip -->
+  <div class="sn-kpis">
+    <sn-stat class="sn-enter" style="--i: 0" label="High-risk vendors forecast" [value]="vendors.length" icon="storefront" [color]="G.blue"
+      sub="90-day horizon" />
+    <sn-stat class="sn-enter" style="--i: 1" label="Critical by day 90 (≥85)" [value]="critical90" icon="trending_up" [color]="G.red" [colorValue]="true"
+      [sub]="'Avg ' + avgNow + ' → ' + avg90" />
+    <sn-stat class="sn-enter" style="--i: 2" label="Employees at risk (≥75)" [value]="empCritical" icon="badge" [color]="G.purple"
+      [sub]="'of ' + employees.length + ' tracked'" />
+  </div>
+
+  <!-- Sub-tabs -->
+  <nav class="sn-utabs tabs">
+    @for (t of tabs; track t.id) {
+      <button class="sn-utab" [class.active]="tab() === t.id" (click)="selectTab(t.id)">
+        <mat-icon>{{ t.icon }}</mat-icon>{{ t.l }}
+      </button>
+    }
+  </nav>
+
+  @switch (tab()) {
+    <!-- ───────────────────────── Vendor forecast ───────────────────────── -->
+    @case ('vendors') {
+      <div class="sn-card table-card sn-enter">
+        <div class="card-head">
+          <span class="sn-card__title"><mat-icon class="sm ic">storefront</mat-icon>High-risk vendors</span>
+        </div>
+        <div class="table-wrap">
+          <table class="sn-table">
+            <thead>
+              <tr>
+                <th>Vendor</th><th class="c">Now</th><th class="c">90d</th><th>Trajectory</th><th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of vendors; track d.id; let i = $index) {
+                <tr class="clickable row-in" [class.selected]="sel() === i" [style.--i]="i" (click)="toggleRow(i)">
+                  <td>
+                    <div class="who">
+                      <sn-module-chip [module]="d.module" [small]="true" />
+                      <div class="who__txt">
+                        <div class="name">{{ d.name }}</div>
+                        <div class="meta sn-mono">{{ d.entity }} · {{ d.exposure }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="c"><span class="score score--key" [style.--c]="nowColor(d.current)">{{ d.current }}</span></td>
+                  <td class="c"><span class="score score--key" [class.score--hot]="d.d90 >= 85" [style.--c]="d90Color(d.d90)">{{ d.d90 }}</span></td>
+                  <td class="traj"><sn-sparkline [data]="d.trajectory" [color]="nowColor(d.current)" [width]="88" [height]="24" /></td>
+                  <td>
+                    <span class="sn-chip sn-chip--sm" [style.--c]="actionColor(d.action)"><mat-icon>{{ actionIcon(d.action) }}</mat-icon>{{ d.action }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- ───────────────────────── Employee heatmap ───────────────────────── -->
+    @case ('employees') {
+      <div class="sn-card table-card sn-enter">
+        <div class="card-head">
+          <span class="sn-card__title"><mat-icon class="sm ic">grid_view</mat-icon>Employee risk</span>
+        </div>
+        <div class="emp-heat">
+          <sn-chart [options]="empHeat()" [height]="empHeatHeight" (chartClick)="onEmpClick($event)" />
+        </div>
+      </div>
+    }
+
+    <!-- ───────────────────────── Early warning radar ───────────────────────── -->
+    @case ('radar') {
+      <div class="sn-card sn-enter">
+        <div class="sn-card__head">
+          <span class="sn-card__title"><mat-icon class="sm ic">radar</mat-icon>Top at-risk vendors</span>
+          <span class="sn-chip sn-chip--sm" [style.--c]="G.green"><span class="sn-dot sn-dot--pulse"></span>SCANNING</span>
+        </div>
+        <div class="radar-tiles">
+          @for (r of radarEntities; track r.d.id; let i = $index) {
+            <div class="radar-tile sn-enter-scale" [style.--i]="i + 1" [style.--c]="r.hot ? G.red : G.amber">
+              <sn-radar [values]="r.values" [labels]="dims" [color]="r.hot ? G.red : G.amber" [size]="190" />
+              <div class="radar-tile__name">{{ r.d.name }}</div>
+              <div class="sn-row center-row">
+                <span class="sn-chip sn-chip--sm" [style.--c]="nowColor(r.d.current)">Now {{ r.d.current }}</span>
+                <span class="sn-chip sn-chip--sm" [style.--c]="d90Color(r.d.d90)">90d {{ r.d.d90 }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ───────────────────────── Pattern discovery ───────────────────────── -->
+    @case ('patterns') {
+      <div class="patterns">
+        @for (d of patterns; track d.id; let i = $index) {
+          <article class="sn-card sn-card--accent rail-card sn-enter-right" [style.--accent]="sevColor(d.severity)" [style.--i]="i">
+            <div class="sn-row-between top">
+              <div class="sn-row wrap">
+                <span class="sn-chip sn-chip--sm" [style.--c]="sevColor(d.severity)"><mat-icon>{{ sevIcon(d.severity) }}</mat-icon>{{ d.severity.toUpperCase() }}</span>
+                <sn-module-chip [module]="d.module" [small]="true" />
+                <h4>{{ d.pattern }}</h4>
+              </div>
+              <span class="meta sn-mono nowrap"><mat-icon class="xs">schedule</mat-icon>{{ d.time }}</span>
+            </div>
+            <p class="desc">{{ d.description }}</p>
+          </article>
+        }
+      </div>
+    }
+  }
+
+  <!-- ───────────── Vendor detail popup ───────────── -->
+  @if (tab() === 'vendors' && sel() >= 0) {
+    @let d = vendors[sel()];
+    <sn-modal [open]="true" (close)="sel.set(-1)" icon="storefront" [color]="nowColor(d.current)" [title]="d.name"
+      [subtitle]="d.id + ' · ' + d.entity + ' · exposure ' + d.exposure" [width]="1040">
+      <div modal-badges>
+        <sn-module-chip [module]="d.module" [small]="true" />
+        <span class="sn-chip sn-chip--sm" [style.--c]="actionColor(d.action)"><mat-icon>{{ actionIcon(d.action) }}</mat-icon>{{ d.action }}</span>
+      </div>
+
+      <div class="pm-stats">
+        <div class="pm-stat"><span class="pm-l">Risk score today</span><span class="pm-v" [style.color]="nowColor(d.current)">{{ d.current }}</span><span class="pm-s">out of 100</span></div>
+        <div class="pm-stat"><span class="pm-l">Forecast in 90 days</span><span class="pm-v" [style.color]="d90Color(d.d90)">{{ d.d90 }}</span><span class="pm-s">+{{ delta(d) }} points</span></div>
+        <div class="pm-stat"><span class="pm-l">Velocity</span><span class="pm-v">{{ d.velocity }}</span><span class="pm-s">score change per month</span></div>
+        <div class="pm-stat"><span class="pm-l">Exposure</span><span class="pm-v">{{ d.exposure }}</span><span class="pm-s">money at risk</span></div>
+      </div>
+
+      <div class="pm-grid">
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">Risk forecast</span><span class="sn-faint sn-xs">Today → 90 days</span></div>
+          <sn-forecast-chart [trajectory]="d.trajectory" [current]="d.current" [color]="nowColor(d.current)" />
+        </div>
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">Warning signals</span><span class="sn-chip sn-chip--sm sn-chip--outline">{{ d.signals.length }}</span></div>
+          <ul class="pm-signals">
+            @for (s of d.signals; track $index) { <li><span class="sn-dot" [style.--c]="nowColor(d.current)"></span>{{ s }}</li> }
+          </ul>
+        </div>
+      </div>
+
+      <div class="sn-card pm-card pm-action" [style.--c]="actionColor(d.action)">
+        <span class="pm-action-ic"><mat-icon class="fill">{{ actionIcon(d.action) }}</mat-icon></span>
+        <div>
+          <div class="sn-label">Recommended action</div>
+          <div class="pm-action-t">{{ d.action }}</div>
+        </div>
+      </div>
+
+      <div modal-footer>
+        <button class="sn-btn" (click)="sel.set(-1)">Close</button>
+        <button class="sn-btn" [disabled]="sel() <= 0" (click)="sel.set(sel() - 1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+        <button class="sn-btn" [disabled]="sel() >= vendors.length - 1" (click)="sel.set(sel() + 1)">Next<mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </sn-modal>
+  }
+
+  <!-- ───────────── Employee detail popup ───────────── -->
+  @if (tab() === 'employees' && sel() >= 0) {
+    @let d = employees[sel()];
+    <sn-modal [open]="true" (close)="sel.set(-1)" icon="badge" [color]="empColor(d.current)" [title]="d.name"
+      [subtitle]="d.id + ' · ' + d.dept + ' · ' + d.entity" [width]="980">
+      <div class="pm-stats">
+        <div class="pm-stat"><span class="pm-l">Risk score today</span><span class="pm-v" [style.color]="empColor(d.current)">{{ d.current }}</span><span class="pm-s">out of 100</span></div>
+        <div class="pm-stat"><span class="pm-l">Forecast in 30 days</span><span class="pm-v" [style.color]="empColor(d.d30)">{{ d.d30 }}</span><span class="pm-s">{{ d.d30 - d.current >= 0 ? '+' : '' }}{{ d.d30 - d.current }} points</span></div>
+        <div class="pm-stat"><span class="pm-l">Trend</span><sn-sparkline [data]="d.trajectory" [color]="empColor(d.d30)" [width]="120" [height]="30" /></div>
+      </div>
+      <div class="pm-grid">
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">30-day forecast</span></div>
+          <sn-forecast-chart [trajectory]="d.trajectory" [current]="d.current" [color]="empColor(d.d30)" [horizons]="false" />
+        </div>
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">Score by dimension</span></div>
+          <div class="dim-bars">
+            @for (b of empBars(d); track b.l) {
+              <div class="dim">
+                <span class="dim__l">{{ b.l }}</span>
+                <div class="sn-meter" [style.--c]="empColor(b.v)"><i [style.--v.%]="b.v"></i></div>
+                <span class="sn-num dim__v" [style.color]="empColor(b.v)">{{ b.v }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+      <div modal-footer>
+        <button class="sn-btn" (click)="sel.set(-1)">Close</button>
+        <button class="sn-btn" [disabled]="sel() <= 0" (click)="sel.set(sel() - 1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+        <button class="sn-btn" [disabled]="sel() >= employees.length - 1" (click)="sel.set(sel() + 1)">Next<mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </sn-modal>
+  }
+</div>

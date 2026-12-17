@@ -1,0 +1,162 @@
+<div class="shell" [class.collapsed]="ui.navCollapsed()">
+  <!-- ── Sidebar panel ───────────────────────────────────────────────────── -->
+  <aside class="sidebar" aria-label="Main">
+    <div class="ws">
+      <a routerLink="/monitor" class="ws-link" aria-label="Sentinel AI home">
+        <sn-brand-mark class="ws-mark" [size]="30" />
+        <span class="ws-text">
+          <span class="ws-name">Sentinel AI</span>
+          <span class="ws-sub">Apex Group · Integrity OS</span>
+        </span>
+      </a>
+      <button class="sn-icon-btn ws-toggle" (click)="ui.navCollapsed.set(!ui.navCollapsed())"
+              [matTooltip]="ui.navCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'" matTooltipPosition="right">
+        <mat-icon>{{ ui.navCollapsed() ? 'left_panel_open' : 'left_panel_close' }}</mat-icon>
+      </button>
+    </div>
+
+    <button class="search" (click)="ui.askOpen.set(true)" [matTooltip]="ui.navCollapsed() ? 'Ask Sentinel (⌘K)' : ''" matTooltipPosition="right">
+      <mat-icon class="s-ic">search</mat-icon>
+      <span class="s-ph">Ask Sentinel…</span>
+      <span class="sn-kbd s-kbd">⌘K</span>
+    </button>
+
+    <nav class="nav-scroll">
+      @for (g of groups; track g.label) {
+        <div class="group">
+          <div class="group-label">{{ g.label }}</div>
+          @for (item of g.items; track item.id) {
+            <a class="item" [routerLink]="'/' + item.path" routerLinkActive="active" [class.parent]="item.id === 'command' && ui.triageMenuOpen()" [style.--c]="item.color"
+               [matTooltip]="ui.navCollapsed() ? item.label : ''" matTooltipPosition="right">
+              <mat-icon class="ic">{{ item.icon }}</mat-icon>
+              <span class="lbl">{{ item.label }}</span>
+              @if (item.id === 'proactive') { <span class="count red">{{ criticalAlerts }}</span> }
+              @if (item.id === 'command') {
+                <button class="sub-toggle" (click)="toggleTriageMenu($event)" [attr.aria-expanded]="ui.triageMenuOpen()"
+                        [attr.aria-label]="ui.triageMenuOpen() ? 'Hide Triage modules' : 'Show Triage modules'">
+                  <mat-icon [class.open]="ui.triageMenuOpen()">chevron_right</mat-icon>
+                </button>
+              }
+            </a>
+            @if (item.id === 'command' && ui.triageMenuOpen()) {
+              <div class="sub" role="group" aria-label="Triage modules">
+                @for (m of triageModules; track m.id) {
+                  <a class="sub-item" routerLink="/triage" [queryParams]="{ module: m.id }" [class.active]="triageModule() === m.id"
+                     [attr.aria-current]="triageModule() === m.id ? 'page' : null" [style.--c]="m.color">
+                    <span class="sub-dot"></span><span class="lbl">{{ m.label }}</span><span class="count">{{ m.count }}</span>
+                  </a>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </nav>
+
+    <div class="side-foot">
+      <div class="status" matTooltip="SUTRADHAR heartbeat · 99.97% uptime" matTooltipPosition="right">
+        <span class="sn-dot sn-dot--pulse"></span>
+        <span class="st-t">All systems nominal</span>
+      </div>
+      <button class="user" [matMenuTriggerFor]="userMenu">
+        <span class="avatar"><mat-icon class="fill">shield_person</mat-icon></span>
+        <span class="u-text">
+          <span class="u-name">Integrity Officer</span>
+          <span class="u-sub">Forensic Office</span>
+        </span>
+        <mat-icon class="u-chev">unfold_more</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="after" yPosition="above">
+        <div class="menu-head">
+          <div class="mh-t">Integrity Officer</div>
+          <div class="mh-s">Apex Group · Forensic Office</div>
+        </div>
+        <button mat-menu-item (click)="ui.landingOpen.set(true)"><mat-icon>home</mat-icon>Shift report</button>
+        <button mat-menu-item (click)="startTour()"><mat-icon>slideshow</mat-icon>Start presentation</button>
+        <button mat-menu-item (click)="ui.kbOpen.set(true)"><mat-icon>menu_book</mat-icon>Knowledge base</button>
+        <button mat-menu-item (click)="ui.toggleTheme()"><mat-icon>contrast</mat-icon>Toggle appearance</button>
+      </mat-menu>
+    </div>
+  </aside>
+
+  <!-- ── Main panel ──────────────────────────────────────────────────────── -->
+  <main class="content">
+    <header class="bar">
+      <div class="crumbs">
+        <span class="c-group">{{ currentGroup() }}</span>
+        <mat-icon class="c-sep">chevron_right</mat-icon>
+        <span class="c-page">{{ current().label }}</span>
+      </div>
+      <span class="sn-spacer"></span>
+      <span class="clock" matTooltip="India Standard Time"><span class="sn-dot sn-dot--pulse"></span>{{ clock() }} IST</span>
+      @if (guide()) {
+        <button class="sn-btn sn-btn--sm guide-btn" [class.on]="guideOpen()" (click)="guideOpen.set(true)" matTooltip="What is this page and how do I read it?">
+          <mat-icon>help</mat-icon>Guide
+        </button>
+      }
+      <button class="sn-btn sn-btn--sm present" (click)="startTour()" matTooltip="Presentation mode (P)">
+        <mat-icon>slideshow</mat-icon>Present
+      </button>
+      <button class="sn-icon-btn bordered" (click)="ui.go('proactive')" [matTooltip]="criticalAlerts + ' critical alerts'">
+        <span class="badge-wrap"><mat-icon>notifications</mat-icon><span class="badge"></span></span>
+      </button>
+      <button class="sn-icon-btn bordered" (click)="ui.kbOpen.set(true)" matTooltip="Knowledge Base">
+        <mat-icon>menu_book</mat-icon>
+      </button>
+      <button class="sn-icon-btn bordered" (click)="ui.toggleTheme()" [matTooltip]="ui.theme() === 'dark' ? 'Light appearance' : 'Dark appearance'">
+        <mat-icon>{{ ui.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+    </header>
+    <div class="outlet">
+      @if (guideVisible()) {
+        <section class="guide" aria-label="About this page">
+          <mat-icon class="g-ic">tips_and_updates</mat-icon>
+          <p class="g-what">{{ guide()!.what }}</p>
+          <button class="sn-btn sn-btn--sm g-more" (click)="guideOpen.set(true)">How to read it<mat-icon>arrow_forward</mat-icon></button>
+          <button class="sn-icon-btn g-close" (click)="toggleGuide()" matTooltip="Hide this tip (the Guide button still opens it)" aria-label="Hide tip"><mat-icon>close</mat-icon></button>
+        </section>
+      }
+      @if (!ui.landingOpen()) { <router-outlet /> }
+    </div>
+  </main>
+</div>
+
+@if (guideOpen() && guide()) {
+  @let g = guide()!;
+  <sn-modal [open]="true" (close)="guideOpen.set(false)" icon="tips_and_updates" color="#e0b800" [title]="current().label" subtitle="Page guide" [width]="460">
+    <p class="gp-what">{{ g.what }}</p>
+    <div class="gp-sec">
+      <h3>How to read it</h3>
+      <ol class="gp-steps">
+        @for (r of g.read; track $index) { <li><span class="gp-n">{{ $index + 1 }}</span><span>{{ r }}</span></li> }
+      </ol>
+    </div>
+    <div class="gp-sec">
+      <h3>What you can do</h3>
+      <ul class="gp-acts">
+        @for (a of g.act; track $index) { <li><mat-icon>check_circle</mat-icon><span>{{ a }}</span></li> }
+      </ul>
+    </div>
+    <div modal-footer>
+      @if (guideVisible()) { <button class="sn-btn" (click)="toggleGuide(); guideOpen.set(false)">Hide tip on this page</button> }
+      @else { <button class="sn-btn" (click)="toggleGuide(); guideOpen.set(false)">Show tip on this page</button> }
+      <button class="sn-btn sn-btn--filled" (click)="guideOpen.set(false)">Got it</button>
+    </div>
+  </sn-modal>
+}
+
+@if (ui.landingOpen() && splash() !== 'on') {
+  <sn-landing (open)="onLandingOpen($event)" />
+}
+@if (splash() !== 'off') {
+  <sn-splash [destination]="splashTo()" (leaving)="onSplashLeaving()" (done)="onSplashDone()" />
+}
+@if (ui.tourOn() && !ui.landingOpen()) {
+  <sn-tour-bar />
+}
+@if (ui.askOpen() && !ui.landingOpen()) {
+  <sn-ask />
+}
+@if (ui.kbOpen()) {
+  <sn-kb />
+}

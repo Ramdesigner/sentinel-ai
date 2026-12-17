@@ -1,0 +1,153 @@
+<div class="sn-page">
+  <sn-page-header
+    icon="work"
+    title="Investigation Workbench"
+    subtitle="Active investigations against SLA"
+    color="#f2711c"
+  />
+
+  <div class="sn-kpis">
+    <sn-stat class="sn-enter" style="--i: 0" label="Active investigations" [value]="cases.length" icon="work" [color]="G.orange"
+      [sub]="critical + ' critical priority'" />
+    <sn-stat class="sn-enter" style="--i: 1" label="Escalated" [value]="escalated" icon="priority_high" [color]="G.red" [colorValue]="true"
+      sub="Board attention" />
+    <sn-stat class="sn-enter" style="--i: 2" label="Exposure" [value]="totalExposureCr" [decimals]="1" prefix="₹" suffix=" Cr"
+      icon="payments" [color]="G.amber" sub="Under investigation" />
+  </div>
+
+  <section class="sn-card list sn-enter" style="--i: 3">
+    <header class="list__head">
+      <span class="sn-card__title">Cases</span>
+      <span class="sn-chip sn-chip--sm sn-chip--outline">{{ visible().length }}</span>
+      <span class="sn-spacer"></span>
+      <div class="sn-tabs" role="tablist" aria-label="Filter by status">
+        @for (f of filters; track f) {
+          <button class="sn-tab" role="tab" [class.active]="filter() === f" [attr.aria-selected]="filter() === f" (click)="filter.set(f)">
+            @if (f !== 'All') { <span class="sn-dot" [style.--c]="statusColor(f)"></span> }
+            {{ f }} <span class="cnt">{{ count(f) }}</span>
+          </button>
+        }
+      </div>
+    </header>
+
+    <div class="scroll">
+      <table class="sn-table">
+        <thead>
+          <tr>
+            <th>Case</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th class="col-assignee">Assignee</th>
+            <th class="num">Exposure</th>
+            <th class="col-sla">SLA</th>
+            <th class="col-chev"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of visible(); track c.id; let i = $index) {
+            <tr class="clickable row" [class.selected]="isOpen(c.id)" (click)="openCase(c.id)" (keydown.enter)="openCase(c.id)" tabindex="0" [attr.aria-label]="'Open case ' + c.id">
+              <td>
+                <div class="sn-mono id">{{ c.id }}</div>
+              </td>
+              <td class="subj">
+                <div class="subj__t sn-ellipsis" [matTooltip]="c.subject">{{ c.subject }}</div>
+                <div class="subj__m">
+                  <sn-module-chip [module]="c.module" [small]="true" />
+                </div>
+              </td>
+              <td>
+                <span class="sn-chip sn-chip--sm" [style.--c]="statusColor(c.status)"><mat-icon>{{ statusIcon(c.status) }}</mat-icon>{{ c.status }}</span>
+              </td>
+              <td><sn-severity [level]="c.priority" [small]="true" /></td>
+              <td class="col-assignee">
+                <div class="assignee">
+                  <span class="avatar" [class.unassigned]="c.assignee === 'Unassigned'">{{ initials(c.assignee) }}</span>
+                  <div class="assignee__txt">
+                    <div class="sn-ellipsis" [matTooltip]="c.assignee">{{ assigneeName(c.assignee) }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="num"><span class="sn-num exposure">{{ c.exposure }}</span></td>
+              <td class="col-sla">
+                <div class="sla">
+                  <span class="sn-small"><b class="sn-num">Day {{ c.daysOpen }}</b><span class="sn-faint"> / {{ slaDays(c) }}</span></span>
+                  <div class="sla__track" [style.--c]="slaColor(c)">
+                    <i [style.width.%]="slaPct(c)"></i>
+                    <span class="sla__mark" [style.left.%]="c.progress" [matTooltip]="'Work ' + c.progress + '% complete'"></span>
+                  </div>
+                </div>
+              </td>
+              <td class="col-chev"><mat-icon class="chev">chevron_right</mat-icon></td>
+            </tr>
+
+          } @empty {
+            <tr><td colspan="8"><sn-empty icon="folder_off" title="No cases in this status" /></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────────── Case detail popup ───────────── -->
+  @if (sel(); as c) {
+    <sn-modal [open]="true" (close)="selId.set(null)" [icon]="statusIcon(c.status)" [color]="statusColor(c.status)" [title]="c.subject"
+      [subtitle]="c.id + ' · from alert ' + c.alertId + ' · entity ' + c.entity" [width]="980">
+      <div modal-badges>
+        <span class="sn-chip sn-chip--sm" [style.--c]="statusColor(c.status)"><mat-icon>{{ statusIcon(c.status) }}</mat-icon>{{ c.status }}</span>
+        <sn-severity [level]="c.priority" [small]="true" />
+        <sn-module-chip [module]="c.module" [small]="true" />
+      </div>
+
+      <div class="pm-stats">
+        <div class="pm-stat"><span class="pm-l">Exposure</span><span class="pm-v">{{ c.exposure }}</span><span class="pm-s">money at risk</span></div>
+        <div class="pm-stat"><span class="pm-l">SLA used</span><span class="pm-v" [style.color]="slaColor(c)">{{ slaPct(c).toFixed(0) }}%</span><span class="pm-s">day {{ c.daysOpen }} of {{ slaDays(c) }} · {{ daysLeft(c) }} days left</span></div>
+        <div class="pm-stat"><span class="pm-l">Progress</span><span class="pm-v">{{ c.progress }}%</span><span class="pm-s">of the investigation done</span></div>
+        <div class="pm-stat"><span class="pm-l">Actions logged</span><span class="pm-v">{{ c.actions.length }}</span><span class="pm-s">since {{ c.opened }}</span></div>
+      </div>
+
+      <div class="pm-grid">
+        <div class="sn-card pm-card">
+          <div class="sn-card__head"><span class="sn-card__title">Action log</span><span class="sn-faint sn-xs">Oldest first</span></div>
+          <ol class="tl">
+            @for (a of c.actions; track $index) {
+              <li class="tl__item sn-enter" [style.--i]="$index" [style.--ac]="actorColor(a.by)">
+                <span class="tl__dot"><mat-icon>{{ actorIcon(a.by) }}</mat-icon></span>
+                <span class="tl__date sn-mono">{{ a.date }}</span>
+                <span class="tl__action" [class.ai]="a.by === 'Sentinel AI'">{{ a.action }}</span>
+                <span class="tl__by">{{ a.by }}</span>
+              </li>
+            }
+          </ol>
+        </div>
+
+        <div class="side">
+          <div class="sn-card pm-card">
+            <div class="sn-card__head"><span class="sn-card__title">Assignee</span></div>
+            <div class="assignee assignee--lg">
+              <span class="avatar" [class.unassigned]="c.assignee === 'Unassigned'">{{ initials(c.assignee) }}</span>
+              <div class="assignee__txt">
+                <div class="assignee__n">{{ assigneeName(c.assignee) }}</div>
+                @if (assigneeRole(c.assignee)) { <div class="sub">{{ assigneeRole(c.assignee) }}</div> }
+              </div>
+            </div>
+          </div>
+
+          <div class="sn-card pm-card">
+            <div class="sn-card__head"><span class="sn-card__title">Dates</span></div>
+            <div class="dates">
+              <div><span class="sn-label">Opened</span><span class="sn-mono">{{ c.opened }}</span></div>
+              <div><span class="sn-label">Due</span><span class="sn-mono">{{ c.deadline }}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div modal-footer>
+        <button class="sn-btn" (click)="selId.set(null)">Close</button>
+        <button class="sn-btn" [disabled]="selIndex() <= 0" (click)="step(-1)"><mat-icon>chevron_left</mat-icon>Previous</button>
+        <button class="sn-btn" [disabled]="selIndex() < 0 || selIndex() >= visible().length - 1" (click)="step(1)">Next<mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </sn-modal>
+  }
+</div>

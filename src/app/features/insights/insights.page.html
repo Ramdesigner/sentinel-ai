@@ -1,0 +1,60 @@
+<div class="sn-page">
+  <sn-page-header icon="insights" color="#2a9d4b" title="Insights"
+    subtitle="Red / amber / green rating and timeline for every party in an active case. Pending human review." />
+
+  <div class="wrap">
+    <div class="main">
+      <section class="sn-card list">
+        <div class="sn-card__head"><h3 class="sn-card__title">Entity ratings</h3></div>
+        <div class="sn-tabs" role="tablist">
+          @for (t of tabs; track t.name) {
+            <button class="sn-tab" role="tab" [class.active]="tab() === t.name" [attr.aria-selected]="tab() === t.name" (click)="setTab(t.name)">{{ t.name }} · {{ t.n }}</button>
+          }
+        </div>
+        <table class="sn-table">
+          <thead>
+            <tr><th>Entity</th><th>Module</th><th>RAG</th><th>Score</th><th class="why">Why</th></tr>
+          </thead>
+          <tbody>
+            @for (x of rows(); track x[0]) {
+              <tr class="clickable" tabindex="0" [class.selected]="selected() === x[0]" [attr.aria-selected]="selected() === x[0]"
+                (click)="select(x[0])" (keydown.enter)="select(x[0])">
+                <td class="name">{{ x[0] }}<span class="why-sub">{{ x[6] }}</span></td>
+                <td><span class="module"><span class="sn-dot" [style.--c]="moduleColor(x[2])"></span>{{ x[2] }}</span></td>
+                <td><span class="sn-chip sn-chip--sm" [style.--c]="rag[x[4]].color">{{ rag[x[4]].name }}</span></td>
+                <td class="score sn-num" [style.color]="rag[x[4]].color">{{ x[3] }}</td>
+                <td class="why">{{ x[6] }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sn-card timeline" #timelineCard>
+        <div class="sn-card__head"><h3 class="sn-card__title">{{ selected() }}</h3></div>
+        @if (entity(); as e) {
+          <div class="who">
+            <span class="big sn-num" [style.color]="rag[e[4]].color">{{ e[3] }}</span>
+            <span class="sn-chip sn-chip--sm" [style.--c]="rag[e[4]].color">{{ rag[e[4]].name }}</span>
+            <span class="meta">{{ e[2] }} · {{ e[1] }}</span>
+            <span class="sn-spacer"></span>
+            <button class="sn-btn sn-btn--sm" (click)="open(e[7])">Open {{ e[7] }} →</button>
+          </div>
+        }
+        <ol class="events">
+          @for (t of timeline(); track selected() + $index; let i = $index) {
+            <li class="sn-enter" [class.hot]="t[4] === 'r'" [style.--i]="i" [style.--c]="eventColor(t[4])">
+              <div class="when">
+                <span class="sn-mono">{{ t[0] }}</span>
+                <span class="sn-chip sn-chip--sm" [style.--c]="moduleColor(t[2])">{{ t[2] }}</span>
+              </div>
+              <div class="what">{{ t[1] }}</div>
+              <div class="from">{{ t[3] }}</div>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+  </div>
+</div>
